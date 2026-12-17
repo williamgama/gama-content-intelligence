@@ -1,6 +1,6 @@
-# Rodada 01 — P5
+# Rodada 01 — DeepSeek (P5)
 
-**Registro:** 17/12/2026 UTC. **Identificação:** P5, sem rótulo de autoria ou modelo confirmado; data original não informada. Síntese de resumo recebido via gestor; a íntegra não está arquivada aqui.
+**Registro:** 17/12/2026 UTC. **Identificação:** DeepSeek, conforme confirmação posterior do gestor para o parecer inicialmente registrado como P5. Versão do modelo e data original não informadas. Síntese de resumo recebido via gestor; a íntegra não está arquivada aqui.
 
 ## Proposta relatada
 

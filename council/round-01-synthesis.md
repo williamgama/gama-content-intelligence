@@ -1,6 +1,6 @@
 # GCI-004 — Síntese crítica da rodada 01 do conselho externo
 
-**Registro e auditoria documental: 17/12/2026 UTC.** Cinco **resumos recebidos via gestor**, sem íntegra arquivada nesta entrega. Datas originais e versões dos modelos não informadas. Gemini, Qwen e Claude são os rótulos recebidos; P4 e P5 permanecem sem atribuição confirmada. A convergência descreve esses resumos: não prova independência metodológica, aprovação ou viabilidade.
+**Registro e auditoria documental: 17/12/2026 UTC.** Cinco **resumos recebidos via gestor**, sem íntegra arquivada nesta entrega. Datas originais e versões dos modelos não informadas. Gemini, Qwen e Claude são os rótulos recebidos inicialmente. O gestor confirmou posteriormente que P4 é Grok e P5 é DeepSeek; os identificadores originais foram preservados para rastreabilidade. A convergência descreve esses resumos: não prova independência metodológica, aprovação ou viabilidade.
 
 **Decisão provisória:** investigar **um canal**, com inglês como hipótese preferencial condicionada a evidência de mercado e qualidade de transcriação e voz. Idioma, nicho, estética e piloto permanecem sem homologação. C1 = natureza com stock; C2 = realismo com IA; C3 = pintura a óleo animada. Os três conceitos permanecem no portfólio.
 
@@ -11,10 +11,10 @@
 | [Gemini](reviews/round-01-gemini.md) | EN; C3 adulto, ciência forense do tempo profundo ou híbrido de engenharia de sobrevivência; DE/ES após validação | 6 × 12–16 min | DACH, RPM líquido e retenção dos EUA precisam de amostra; custos-hora e rubricas são hipóteses. |
 | [Qwen](reviews/round-01-qwen.md) | PT; C3 ou C2 explicativo; ES depois | 3 × 8–12 min | Corte de 3% rejeitado; o ponto de equilíbrio depende de RPM não medido. |
 | [Claude](reviews/round-01-claude.md) | PT; C3 com EN/ES | 8–10 episódios | Calendário incompatível com a cadência; sem inspeção de mídia, comentários ou PR. |
-| [P4](reviews/round-01-p4.md) | EN; estilo em aberto, natureza como hipótese | 8–12 episódios | Taxa de outliers e retorno sem fonte e denominador auditáveis. |
-| [P5](reviews/round-01-p5.md) | EN; ciência/história natural ou sistemas; MLA desde o início | 6 episódios | Patrocínio e scores não verificados; custos de episódio e piloto sem escopo comum. |
+| [Grok (P4)](reviews/round-01-p4.md) | EN; estilo em aberto, natureza como hipótese | 8–12 episódios | Taxa de outliers e retorno sem fonte e denominador auditáveis. |
+| [DeepSeek (P5)](reviews/round-01-p5.md) | EN; ciência/história natural ou sistemas; MLA desde o início | 6 episódios | Patrocínio e scores não verificados; custos de episódio e piloto sem escopo comum. |
 
-**5/5** convergem em lançar sequencialmente, começar por **um canal**, priorizar **narrativa autoral**, diversificar receitas e usar critérios de avanço. **3/5** preferem EN primeiro e **2/5**, PT; essa contagem não escolhe o idioma. O desacordo útil é entre validar primeiro um formato autoral de menor complexidade e investir cedo em localização. P5 explicita MLA no início; Claude propõe EN/ES com PT como original, mas o resumo não permite concluir que proponha a mesma ordem. Nenhum lote, faixa de duração, orçamento, prazo ou gate de desempenho foi aceito como previsão ou compromisso.
+**5/5** convergem em lançar sequencialmente, começar por **um canal**, priorizar **narrativa autoral**, diversificar receitas e usar critérios de avanço. **3/5** preferem EN primeiro e **2/5**, PT; essa contagem não escolhe o idioma. O desacordo útil é entre validar primeiro um formato autoral de menor complexidade e investir cedo em localização. DeepSeek (P5) explicita MLA no início; Claude propõe EN/ES com PT como original, mas o resumo não permite concluir que proponha a mesma ordem. Nenhum lote, faixa de duração, orçamento, prazo ou gate de desempenho foi aceito como previsão ou compromisso.
 
 ## Auditoria editorial e regulatória
 
