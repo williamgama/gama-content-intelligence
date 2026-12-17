@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GCI — registro público de observação v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "record_id", "source_kind", "source_url", "source_date",
+    "video_id", "published_at_utc", "channel_created_at_utc", "observed_at_utc",
+    "language", "format", "niche", "cohort_id", "cohort_scope", "cohort_n",
+    "cohort_channels", "cohort_max_channel_share",
+    "views", "likes", "comments", "subscribers", "counter_status",
+    "lookback_start_at_utc", "vph", "acceleration_views_per_hour2",
+    "baseline_median_views", "outlier_ratio", "reported_vph", "reported_outlier_ratio",
+    "score", "score_version", "confidence", "note"
+  ],
+  "$defs": {
+    "nullable_text": { "type": ["string", "null"], "minLength": 1, "maxLength": 100 },
+    "count": { "type": ["integer", "null"], "minimum": 0 },
+    "number": { "type": ["number", "null"], "minimum": 0 },
+    "utc": { "type": ["string", "null"], "format": "date-time", "pattern": "Z$" }
+  },
+  "properties": {
+    "schema_version": { "const": "1" },
+    "record_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$" },
+    "source_kind": { "enum": ["synthetic", "reported", "public_observation"] },
+    "source_url": { "type": ["string", "null"], "format": "uri", "pattern": "^https://" },
+    "source_date": { "type": ["string", "null"], "format": "date" },
+    "video_id": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9_-]{11}$" },
+    "published_at_utc": { "$ref": "#/$defs/utc" },
+    "channel_created_at_utc": { "$ref": "#/$defs/utc" },
+    "observed_at_utc": { "$ref": "#/$defs/utc" },
+    "language": { "$ref": "#/$defs/nullable_text" },
+    "format": { "enum": ["short", "long", "live", "live_archive", null] },
+    "niche": { "$ref": "#/$defs/nullable_text" },
+    "cohort_id": { "$ref": "#/$defs/nullable_text" },
+    "cohort_scope": { "enum": ["own_channel", "peers", null] },
+    "cohort_n": { "$ref": "#/$defs/count" },
+    "cohort_channels": { "$ref": "#/$defs/count" },
+    "cohort_max_channel_share": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "views": { "$ref": "#/$defs/count" },
+    "likes": { "$ref": "#/$defs/count" },
+    "comments": { "$ref": "#/$defs/count" },
+    "subscribers": { "$ref": "#/$defs/count" },
+    "counter_status": { "enum": ["ok", "suspect", "unknown"] },
+    "lookback_start_at_utc": { "$ref": "#/$defs/utc" },
+    "vph": { "$ref": "#/$defs/number" },
+    "acceleration_views_per_hour2": { "type": ["number", "null"] },
+    "baseline_median_views": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+    "outlier_ratio": { "$ref": "#/$defs/number" },
+    "reported_vph": { "$ref": "#/$defs/number" },
+    "reported_outlier_ratio": { "$ref": "#/$defs/number" },
+    "score": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+    "score_version": { "$ref": "#/$defs/nullable_text" },
+    "confidence": { "enum": ["low", "moderate", "high"] },
+    "note": { "type": ["string", "null"], "minLength": 1, "maxLength": 500 }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "source_kind": { "const": "public_observation" } } },
+      "then": { "properties": {
+        "source_url": { "type": "string" },
+        "source_date": { "type": "string" },
+        "video_id": { "type": "string" },
+        "observed_at_utc": { "type": "string" }
+      } }
+    },
+    {
+      "if": { "properties": { "vph": { "type": "number" } } },
+      "then": { "properties": {
+        "views": { "type": "integer" },
+        "observed_at_utc": { "type": "string" },
+        "lookback_start_at_utc": { "type": "string" },
+        "counter_status": { "const": "ok" }
+      } }
+    },
+    {
+      "if": { "properties": { "acceleration_views_per_hour2": { "type": "number" } } },
+      "then": { "properties": { "vph": { "type": "number" } } }
+    },
+    {
+      "if": { "properties": { "outlier_ratio": { "type": "number" } } },
+      "then": { "properties": {
+        "views": { "type": "integer" },
+        "cohort_id": { "type": "string" },
+        "cohort_scope": { "enum": ["own_channel", "peers"] },
+        "cohort_n": { "type": "integer", "minimum": 10 },
+        "baseline_median_views": { "type": "number" },
+        "counter_status": { "const": "ok" }
+      } }
+    },
+    {
+      "if": { "properties": {
+        "outlier_ratio": { "type": "number" },
+        "cohort_scope": { "const": "peers" }
+      } },
+      "then": { "properties": {
+        "cohort_n": { "type": "integer", "minimum": 20 },
+        "cohort_channels": { "type": "integer", "minimum": 5 },
+        "cohort_max_channel_share": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.25 }
+      } }
+    },
+    {
+      "if": { "properties": { "score": { "type": "number" } } },
+      "then": { "properties": {
+        "score_version": { "type": "string" },
+        "outlier_ratio": { "type": "number" },
+        "acceleration_views_per_hour2": { "type": "number" }
+      } }
+    }
+  ]
+}
