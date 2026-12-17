@@ -4,6 +4,7 @@
 |---|---|
 | R0 — Protocolo | Documentos, fontes, registros versionados e critérios de coleta, direitos e publicação. Validar com exemplos sintéticos. |
 | R1 — Amostra | Declarar critérios e selecionar pelo menos uma coorte elegível por linha editorial, com snapshots alinhados, controles e motivos de exclusão. Se uma linha não reunir a amostra mínima, manter seu estado exploratório. |
+| R1.5 — Técnicas e ferramentas | Auditar os fluxos de edição, análise temporal e descoberta descritos em [GCI-010](research/gci-010-techniques-and-outliers.md). Antes de escalar, provar timeline reversível, análise temporal contínua com áudio perceptual, licença/custo/versão e biblioteca versionada de recipes. Prompt ou título de vídeo não conta como evidência de cobertura. |
 | R2 — Revisão multimodal | Anotar, para cada linha, ao menos um caso forte, um mediano e um fraco. Fixar tolerância temporal e custo aceitável antes da execução; comparar amostragem leve com revisão humana densa. |
 | R3 — Calibração | Repetir a leitura com revisor independente. Comparar score com referência simples de mediana, testar sensibilidade e registrar hipóteses por linha, incluindo as refutadas. |
 | R4 — Decisão editorial | Síntese revisada com aplicações originais, lacunas científicas e direitos de mídia. Separar decisão de pesquisa de eventual autorização para um piloto de produção. |
