@@ -1,0 +1,40 @@
+{
+  "channel_input": "@Arquivo_Jurássico",
+  "page_url": "https://www.youtube.com/@Arquivo_Jur%C3%A1ssico/videos",
+  "slug": "arquivo-jurassico",
+  "status": "concluído",
+  "reason": null,
+  "discovered_count": 10,
+  "eligible_written": 2,
+  "videos": [
+    {
+      "video_id": "BZ91HEqkr40",
+      "source_url": "https://www.youtube.com/watch?v=BZ91HEqkr40",
+      "title": "Novos Estudos Revelam um T-Rex Ainda Mais ASSUSTADOR",
+      "published_at": "2026-12-14T07:00:08-08:00",
+      "duration_sec": 1208,
+      "view_count": 905482,
+      "transcript_status": "observado",
+      "comments_count": 896,
+      "status": "exists_resumed",
+      "reason": null,
+      "dossier": "arquivo-jurassico/BZ91HEqkr40.json",
+      "packaging_title": "Novos Estudos Revelam um T-Rex Ainda Mais ASSUSTADOR"
+    },
+    {
+      "video_id": "WxBgpoRx7eY",
+      "source_url": "https://www.youtube.com/watch?v=WxBgpoRx7eY",
+      "title": "O T-Rex Sobreviveria à MORDIDA do Giganotossauro?",
+      "published_at": "2026-12-06T07:00:20-08:00",
+      "duration_sec": 1230,
+      "view_count": 53628,
+      "transcript_status": "não obtido",
+      "comments_count": "não obtido",
+      "status": "exists_resumed",
+      "reason": null,
+      "dossier": "arquivo-jurassico/WxBgpoRx7eY.json",
+      "packaging_title": "O T-Rex Sobreviveria à MORDIDA do Giganotossauro?"
+    }
+  ],
+  "generated_at_utc": "2026-12-18T20:32:25.435134Z"
+}

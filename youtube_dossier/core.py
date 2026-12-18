@@ -112,6 +112,23 @@ def parse_timestamp_label(label: str) -> int | None:
 
 CHAPTER_RE = re.compile(r"^\s*((?:\d{1,2}:)?\d{1,2}:\d{2})\b\s*[-–—.]?\s*(.*)$")
 
+_CTA_TERMS = ("subscribe", "inscreva", "suscríbete", "suscribete", "abonniere", "abonnieren")
+_SPONSOR_TERMS = ("sponsor", "patrocin", "auspici")
+_AFFILIATE_TERMS = ("affiliate", "afiliad")
+
+
+def description_signals(text: str) -> dict:
+    """Sinais observáveis na descrição pública, sem armazenar o texto bruto."""
+    lowered = (text or "").lower()
+    links = set(re.findall(r"https?://[^\s\"'<>]+", text or ""))
+    return {
+        "present": bool((text or "").strip()),
+        "cta_subscribe_term": next((t for t in _CTA_TERMS if t in lowered), None),
+        "sponsorship_terms": [t for t in _SPONSOR_TERMS if t in lowered],
+        "affiliate_terms": [t for t in _AFFILIATE_TERMS if t in lowered],
+        "external_link_count": len(links),
+    }
+
 
 def parse_chapters(description: str) -> list[dict]:
     chapters = []
@@ -319,6 +336,7 @@ def collect_http(video_id: str, fetcher=default_fetcher) -> dict:
             "chapters": chapters,
         },
         "transcript": transcript,
+        "description_signals": description_signals(details.get("shortDescription", "") or ""),
         "comments": {
             "status": "observado" if comment_count is not None else NOT_OBTAINED,
             "count": comment_count if comment_count is not None else NOT_OBTAINED,

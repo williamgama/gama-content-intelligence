@@ -1,0 +1,176 @@
+{
+  "schema_version": "gci-013-channel-batch/1",
+  "generated_at_utc": "2026-12-18T20:32:25.438537Z",
+  "denominator_note": "agregados contam somente os dossiês analisados abaixo; não estimam o canal nem o mercado",
+  "aggregate": {
+    "videos_analyzed": 2,
+    "with_transcript_timestamps": 1,
+    "with_question_title": 1,
+    "with_number_title": 0,
+    "with_cta_subscribe": 2,
+    "with_sponsorship_terms": 0,
+    "comment_counts_observed": 1
+  },
+  "videos": [
+    {
+      "video_id": "BZ91HEqkr40",
+      "channel_slug": "arquivo-jurassico",
+      "title": "Novos Estudos Revelam um T-Rex Ainda Mais ASSUSTADOR",
+      "source_url": "https://www.youtube.com/watch?v=BZ91HEqkr40",
+      "published_at": "2026-12-14T07:00:08-08:00",
+      "signals": {
+        "hooks": {
+          "title_has_question": false,
+          "title_has_number": false,
+          "how_to_pattern": false,
+          "evidence_field": "packaging.title"
+        },
+        "structure": {
+          "chapters_count": 11,
+          "chapter_labels": [
+            "O dente no nariz",
+            "O pintor que quase não enxergava",
+            "Cem anos no meio do campo",
+            "O urubu de nove toneladas",
+            "O professor e as pegadas",
+            "Onde ele vivia"
+          ],
+          "speech_cue_count": 154,
+          "evidence_field": "packaging.chapters / transcript.cue_count"
+        },
+        "packaging": {
+          "title_length_chars": 52,
+          "thumbnail_status": "observado",
+          "thumbnail_dimensions": [
+            480,
+            360
+          ]
+        },
+        "themes": {
+          "terms": [
+            "novos",
+            "estudos",
+            "revelam",
+            "ainda",
+            "mais"
+          ],
+          "evidence_field": "packaging.title + chapters"
+        },
+        "cta_sponsorship": {
+          "cta_subscribe_term": "inscreva",
+          "sponsorship_terms": [],
+          "affiliate_terms": [],
+          "external_link_count": 12,
+          "evidence_field": "description_signals (descrição pública)"
+        },
+        "comments": {
+          "count": 896,
+          "loaded_rows": 20,
+          "readable_rows": 20,
+          "text_signals": "não obtido"
+        }
+      }
+    },
+    {
+      "video_id": "WxBgpoRx7eY",
+      "channel_slug": "arquivo-jurassico",
+      "title": "O T-Rex Sobreviveria à MORDIDA do Giganotossauro?",
+      "source_url": "https://www.youtube.com/watch?v=WxBgpoRx7eY",
+      "published_at": "2026-12-06T07:00:20-08:00",
+      "signals": {
+        "hooks": {
+          "title_has_question": true,
+          "title_has_number": false,
+          "how_to_pattern": false,
+          "evidence_field": "packaging.title"
+        },
+        "structure": {
+          "chapters_count": 10,
+          "chapter_labels": [
+            "O mecânico e o cinto",
+            "O talvez de 1995",
+            "A cabeça que cresceu depois de morta",
+            "Nem parente do T-Rex",
+            "Tesoura contra alicate",
+            "A caçada"
+          ],
+          "speech_cue_count": "não obtido",
+          "evidence_field": "packaging.chapters / transcript.cue_count"
+        },
+        "packaging": {
+          "title_length_chars": 49,
+          "thumbnail_status": "observado",
+          "thumbnail_dimensions": [
+            480,
+            360
+          ]
+        },
+        "themes": {
+          "terms": [
+            "giganotossauro",
+            "cinto",
+            "luta",
+            "sobreviveria",
+            "mordida"
+          ],
+          "evidence_field": "packaging.title + chapters"
+        },
+        "cta_sponsorship": {
+          "cta_subscribe_term": "inscreva",
+          "sponsorship_terms": [],
+          "affiliate_terms": [],
+          "external_link_count": 7,
+          "evidence_field": "description_signals (descrição pública)"
+        },
+        "comments": {
+          "count": "não obtido",
+          "loaded_rows": "não obtido",
+          "readable_rows": "não obtido",
+          "text_signals": "não obtido"
+        }
+      }
+    }
+  ],
+  "channels": [
+    {
+      "channel_input": "@Arquivo_Jurássico",
+      "page_url": "https://www.youtube.com/@Arquivo_Jur%C3%A1ssico/videos",
+      "slug": "arquivo-jurassico",
+      "status": "concluído",
+      "reason": null,
+      "discovered_count": 10,
+      "eligible_written": 2,
+      "videos": [
+        {
+          "video_id": "BZ91HEqkr40",
+          "source_url": "https://www.youtube.com/watch?v=BZ91HEqkr40",
+          "title": "Novos Estudos Revelam um T-Rex Ainda Mais ASSUSTADOR",
+          "published_at": "2026-12-14T07:00:08-08:00",
+          "duration_sec": 1208,
+          "view_count": 905482,
+          "transcript_status": "observado",
+          "comments_count": 896,
+          "status": "exists_resumed",
+          "reason": null,
+          "dossier": "arquivo-jurassico/BZ91HEqkr40.json",
+          "packaging_title": "Novos Estudos Revelam um T-Rex Ainda Mais ASSUSTADOR"
+        },
+        {
+          "video_id": "WxBgpoRx7eY",
+          "source_url": "https://www.youtube.com/watch?v=WxBgpoRx7eY",
+          "title": "O T-Rex Sobreviveria à MORDIDA do Giganotossauro?",
+          "published_at": "2026-12-06T07:00:20-08:00",
+          "duration_sec": 1230,
+          "view_count": 53628,
+          "transcript_status": "não obtido",
+          "comments_count": "não obtido",
+          "status": "exists_resumed",
+          "reason": null,
+          "dossier": "arquivo-jurassico/WxBgpoRx7eY.json",
+          "packaging_title": "O T-Rex Sobreviveria à MORDIDA do Giganotossauro?"
+        }
+      ],
+      "generated_at_utc": "2026-12-18T20:32:25.435134Z"
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "schema_version": "gci-012-youtube-dossier/1",
+  "video_id": "WxBgpoRx7eY",
+  "source_url": "https://www.youtube.com/watch?v=WxBgpoRx7eY",
+  "generated_at_utc": "2026-12-18T20:32:20.049651Z",
+  "limitations": [],
+  "_http": {
+    "watch_status": 200
+  },
+  "metadata": {
+    "title_original": "O T-Rex Sobreviveria à MORDIDA do Giganotossauro?",
+    "channel_name": "Arquivo Jurássico",
+    "channel_url": "https://www.youtube.com/@Arquivo_Jur%C3%A1ssico",
+    "published_at": "2026-12-06T07:00:20-08:00",
+    "duration_sec": 1230,
+    "view_count": 53628,
+    "like_count": "não obtido"
+  },
+  "packaging": {
+    "title": "O T-Rex Sobreviveria à MORDIDA do Giganotossauro?",
+    "title_length_chars": 49,
+    "title_has_question": true,
+    "title_has_number": false,
+    "thumbnail": {
+      "url": "https://i.ytimg.com/vi/WxBgpoRx7eY/hqdefault.jpg",
+      "status": "observado",
+      "http_status": 200,
+      "content_type": "image/jpeg",
+      "bytes": 15897,
+      "dimensions": [
+        480,
+        360
+      ]
+    },
+    "chapters_count": 10,
+    "chapters": [
+      {
+        "start_sec": 0,
+        "label": "O mecânico e o cinto"
+      },
+      {
+        "start_sec": 100,
+        "label": "O talvez de 1995"
+      },
+      {
+        "start_sec": 250,
+        "label": "A cabeça que cresceu depois de morta"
+      },
+      {
+        "start_sec": 355,
+        "label": "Nem parente do T-Rex"
+      },
+      {
+        "start_sec": 411,
+        "label": "Tesoura contra alicate"
+      },
+      {
+        "start_sec": 518,
+        "label": "A caçada"
+      },
+      {
+        "start_sec": 756,
+        "label": "Os sete"
+      },
+      {
+        "start_sec": 869,
+        "label": "A luta: Giganotossauro vs T-Rex"
+      },
+      {
+        "start_sec": 1122,
+        "label": "O cinto"
+      },
+      {
+        "start_sec": 1206,
+        "label": "Quem ganhava essa luta?"
+      }
+    ]
+  },
+  "transcript": {
+    "status": "não obtido",
+    "source": "não obtido",
+    "language": "não obtido",
+    "kind": "não obtido",
+    "available_tracks": [
+      {
+        "language": "pt",
+        "kind": "asr"
+      }
+    ],
+    "cue_count": null,
+    "first_cues_sec": [],
+    "last_cues_sec": [],
+    "missing_timestamps": null,
+    "excerpts": [],
+    "reason": "faixa original ambígua sem defaultAudioLanguage; o painel do player é a fonte comprovada (ver navegador, se usado)"
+  },
+  "description_signals": {
+    "present": true,
+    "cta_subscribe_term": "inscreva",
+    "sponsorship_terms": [],
+    "affiliate_terms": [],
+    "external_link_count": 7
+  },
+  "comments": {
+    "status": "não obtido",
+    "count": "não obtido",
+    "loaded_rows": "não obtido",
+    "readable_rows": "não obtido",
+    "text_signals": "não obtido",
+    "reason": "contagem não exposta nos dados iniciais da página; requer painel do player"
+  },
+  "frames": {
+    "status": "não obtido",
+    "thumbnail_observed": true,
+    "storyboard_spec_present": true,
+    "screenshots": [],
+    "motion": "não obtido",
+    "reason": "amostra temporal requer reprodução no player/navegador ou frames fornecidos"
+  },
+  "narrative": {
+    "chapters": [
+      {
+        "start_sec": 0,
+        "label": "O mecânico e o cinto"
+      },
+      {
+        "start_sec": 100,
+        "label": "O talvez de 1995"
+      },
+      {
+        "start_sec": 250,
+        "label": "A cabeça que cresceu depois de morta"
+      },
+      {
+        "start_sec": 355,
+        "label": "Nem parente do T-Rex"
+      },
+      {
+        "start_sec": 411,
+        "label": "Tesoura contra alicate"
+      },
+      {
+        "start_sec": 518,
+        "label": "A caçada"
+      },
+      {
+        "start_sec": 756,
+        "label": "Os sete"
+      },
+      {
+        "start_sec": 869,
+        "label": "A luta: Giganotossauro vs T-Rex"
+      },
+      {
+        "start_sec": 1122,
+        "label": "O cinto"
+      },
+      {
+        "start_sec": 1206,
+        "label": "Quem ganhava essa luta?"
+      }
+    ],
+    "speech_cues": [],
+    "motion_status": "não obtido",
+    "audio_status": "não obtido"
+  },
+  "collection_errors": []
+}
