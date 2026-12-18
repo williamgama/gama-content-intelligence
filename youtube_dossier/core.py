@@ -211,6 +211,83 @@ def parse_timedtext_json3(body: bytes) -> list[dict]:
     return cues
 
 
+def collect_transcript_cues(video_id: str, fetcher=default_fetcher, language: str | None = None) -> dict:
+    """Transcript-only: página pública + timedtext, sem metadados extras/navegador.
+
+    Reusa apenas fetcher/_json_after/choose_caption_track/parse_timedtext_json3.
+    Não adivinha o idioma: sem ``defaultAudioLanguage`` inequívoco é preciso
+    informar ``language`` (código da faixa, ex.: ``pt``)."""
+    result: dict = {
+        "video_id": video_id,
+        "status": NOT_OBTAINED,
+        "language": NOT_OBTAINED,
+        "kind": NOT_OBTAINED,
+        "cue_count": 0,
+        "cues": [],
+        "reason": None,
+        "available_tracks": [],
+    }
+    try:
+        html = fetcher(f"https://www.youtube.com/watch?v={video_id}").body.decode("utf-8", "ignore")
+    except Exception as exc:
+        result["reason"] = f"página pública: {type(exc).__name__}"
+        return result
+    player = _json_after(html, "ytInitialPlayerResponse")
+    captions = (player.get("captions") or {}) if isinstance(player, dict) else {}
+    tracks = (captions.get("playerCaptionsTracklistRenderer") or {}).get("captionTracks") or []
+    result["available_tracks"] = [
+        {"language": t.get("languageCode"), "kind": t.get("kind")}
+        for t in tracks if isinstance(t, dict)
+    ]
+    chosen = None
+    if language:
+        primary = language.split("-")[0]
+        chosen = next((t for t in tracks if t.get("languageCode") == language), None) or next(
+            (t for t in tracks if str(t.get("languageCode", "")).split("-")[0] == primary), None
+        )
+        if chosen is None:
+            result["reason"] = f"faixa '{language}' não anunciada; disponíveis: {result['available_tracks']}"
+            return result
+    else:
+        chosen = choose_caption_track(tracks, (player.get("videoDetails") or {}).get("defaultAudioLanguage"))
+    if not tracks:
+        result["reason"] = "nenhuma faixa de legenda anunciada pela página"
+        return result
+    if chosen is None:
+        result["reason"] = "faixa original ambígua sem defaultAudioLanguage; informe o idioma da faixa"
+        return result
+    if not chosen.get("baseUrl"):
+        result["reason"] = "faixa escolhida sem baseUrl"
+        return result
+    base = re.sub(r"([?&])fmt=[^&]*&", r"\1", chosen["baseUrl"])
+    base = re.sub(r"&fmt=[^&]*$", "", base)
+    timedtext_url = base + ("&fmt=json3" if "?" in base else "?fmt=json3")
+    try:
+        resp = fetcher(timedtext_url)
+        result["timedtext"] = {
+            "http_status": resp.status,
+            "content_type": resp.content_type,
+            "body_length": len(resp.body),
+            "body_prefix": resp.body[:160].decode("utf-8", "ignore").replace("\n", " ")[:160],
+        }
+        cues = parse_timedtext_json3(resp.body)
+    except Exception as exc:
+        result["reason"] = f"timedtext: {type(exc).__name__}"
+        return result
+    if not cues:
+        result["reason"] = "endpoint de legendas retornou corpo vazio/não-parseável nesta sessão"
+        return result
+    result.update({
+        "status": "observado",
+        "language": chosen.get("languageCode"),
+        "kind": chosen.get("kind"),
+        "cue_count": len(cues),
+        "cues": cues,
+        "reason": None,
+    })
+    return result
+
+
 def collect_http(video_id: str, fetcher=default_fetcher) -> dict:
     """Coleta metadados da página pública; nunca lança por campo ausente."""
     dossier: dict = {

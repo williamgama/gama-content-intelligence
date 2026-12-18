@@ -3,7 +3,9 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const [videoId, framesDir, durationArg] = process.argv.slice(2);
+const [videoId, framesDir, durationArg, modeArg] = process.argv.slice(2);
+const mode = modeArg || "full";
+const captionsOnly = mode === "captions-only";
 const expectedDuration = Number(durationArg) || 0;
 const errors = [];
 const result = {
@@ -18,6 +20,7 @@ const result = {
   cue_first_sec: [],
   cue_last_sec: [],
   cue_missing_timestamps: null,
+  cues: [],
   screenshots: [],
   errors,
 };
@@ -115,14 +118,16 @@ try {
   }
   if (!media?.videoWidth || media.ad) errors.push("player não expôs o conteúdo do vídeo (anúncio/erro) nesta sessão");
 
-  const likeLabel = await js(`document.querySelector('like-button-view-model button')?.getAttribute('aria-label') || null`);
-  result.likes_count = parseCount(likeLabel);
+  if (!captionsOnly) {
+    const likeLabel = await js(`document.querySelector('like-button-view-model button')?.getAttribute('aria-label') || null`);
+    result.likes_count = parseCount(likeLabel);
+  }
 
   // Amostra de frames: seeks reproduzíveis com tempo efetivamente observado.
   await js("window.scrollTo(0,0)");
-  const anchors = expectedDuration > 30
+  const anchors = captionsOnly ? [] : (expectedDuration > 30
     ? [...new Set([2, Math.round(expectedDuration * 0.5), Math.round(expectedDuration * 0.9)])].filter((a) => a < expectedDuration - 2)
-    : [2];
+    : [2]);
   for (const anchor of anchors) {
     try {
       await js(`(() => { const v = document.querySelector('#movie_player video'); if (v) { v.currentTime = ${anchor}; v.play().catch(() => {}); } })()`);
@@ -168,7 +173,11 @@ try {
   // Transcrição: apenas contagem e timestamps; nenhum texto sai do coletor.
   await click("ytd-watch-metadata #description-inline-expander #expand, ytd-watch-metadata #expand");
   await sleep(900);
-  const clicked = await js(`(() => { const b = [...document.querySelectorAll('button')].find((x) => /show transcript|mostrar transcri/i.test(x.textContent) && x.getClientRects().length); if (b) { b.click(); return true; } return false; })()`);
+  let clicked = false;
+  for (let attempt = 0; attempt < 16 && !clicked; attempt++) {
+    clicked = await js(`(() => { const b = [...document.querySelectorAll('button')].find((x) => /show transcript|mostrar transcri|transkript anzeigen/i.test(x.textContent) && x.getClientRects().length); if (b) { b.click(); return true; } return false; })()`);
+    if (!clicked) await sleep(400);
+  }
   if (!clicked) errors.push("botão de transcrição não encontrado");
   await sleep(2100);
   const transcript = await js(`(() => {
@@ -179,15 +188,22 @@ try {
     });
     const toSec = (s) => { if (!s) return null; const p = s.split(':').map(Number); return p.length === 3 ? p[0]*3600+p[1]*60+p[2] : p[0]*60+p[1]; };
     const secs = stamps.map(toSec).filter((x) => x !== null);
-    return { rows: rows.length, first: secs.slice(0, 5), last: secs.slice(-3), missing: stamps.filter((x) => !x).length };
+    const texts = rows.map((r) => {
+      const parts = [...r.querySelectorAll('*')].filter((e) => e.childElementCount === 0).map((e) => e.innerText?.trim() || '').filter((s) => s && !/^\\d{1,3}:\\d{2}(:\\d{2})?$/.test(s));
+      return parts.sort((a, b) => b.length - a.length)[0] || '';
+    });
+    const cues = stamps.map((s, i) => ({ start_sec: toSec(s), text: texts[i] || '' })).filter((c) => c.start_sec !== null && c.text);
+    return { rows: rows.length, first: secs.slice(0, 5), last: secs.slice(-3), missing: stamps.filter((x) => !x).length, cues };
   })()`);
   if (transcript) {
     result.transcript_rows = transcript.rows;
     result.cue_first_sec = transcript.first;
     result.cue_last_sec = transcript.last;
     result.cue_missing_timestamps = transcript.missing;
+    if (captionsOnly && transcript.cues?.length) result.cues = transcript.cues;
   }
 
+  if (!captionsOnly) {
   // Comentários: contagem e linhas carregadas/legíveis; nenhum texto sai do coletor.
   const commentExpr = `(() => {
     const area = document.querySelector('ytd-comments#comments');
@@ -215,6 +231,7 @@ try {
     }
   } catch (e) {
     errors.push(`ordenação recente de comentários: ${e.message}`);
+  }
   }
 } catch (e) {
   errors.push(`coletor de navegador: ${e.message}`);
