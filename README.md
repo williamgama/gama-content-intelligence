@@ -14,6 +14,7 @@ Método independente de pesquisa editorial para orientar produção audiovisual 
 2. [Narrativa](narrative.md) → priorize roteiro e registre o que a evidência sustenta.
 3. [Packaging](packaging.md) → avalie título, miniatura e congruência com a entrega.
 4. [Análise audiovisual](audiovisual-analysis.md) → examine imagem, movimento e áudio com evidência temporal.
-5. [Roadmap e homologação](roadmap.md) → decida quando a pesquisa pode orientar um piloto.
+5. [Protocolo de inteligência de mercado EN/PT/ES](market-intelligence.md) → critérios para comparar tração e receita líquida esperada antes de escolher o idioma original.
+6. [Roadmap e homologação](roadmap.md) → decida quando a pesquisa pode orientar um piloto.
 
 Casos: [Arquivo Jurássico](benchmarks/arquivo-jurassico.md) e [Pulse of Science](benchmarks/pulse-of-science.md). Consulte também as [fontes](SOURCES.md), o [protocolo de contribuição](CONTRIBUTING.md) e o [contrato de registros](records/README.md).
