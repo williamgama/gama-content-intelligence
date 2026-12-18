@@ -3,6 +3,7 @@ import unittest
 
 from youtube_dossier import (
     collect_http,
+    description_signals,
     finalize_dossier,
     merge_browser,
     normalize_video_id,
@@ -64,6 +65,14 @@ class TestNormalizeAndParse(unittest.TestCase):
         self.assertEqual(normalize_video_id("https://www.youtube.com/shorts/BZ91HEqkr40"), "BZ91HEqkr40")
         with self.assertRaises(ValueError):
             normalize_video_id("https://example.invalid/nope")
+
+    def test_description_signals(self):
+        signals = description_signals("Inscreva-se no canal! Patrocinado por X. Link afiliado: https://example.invalid/a")
+        self.assertEqual(signals["cta_subscribe_term"], "inscreva")
+        self.assertEqual(signals["sponsorship_terms"], ["patrocin"])
+        self.assertEqual(signals["affiliate_terms"], ["afiliad"])
+        self.assertEqual(signals["external_link_count"], 1)
+        self.assertFalse(description_signals("")["present"])
 
     def test_chapters_and_timedtext(self):
         self.assertEqual(parse_chapters("00:00 A\n01:10 B\ntexto"), [

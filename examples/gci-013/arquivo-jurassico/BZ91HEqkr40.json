@@ -1,0 +1,216 @@
+{
+  "schema_version": "gci-012-youtube-dossier/1",
+  "video_id": "BZ91HEqkr40",
+  "source_url": "https://www.youtube.com/watch?v=BZ91HEqkr40",
+  "generated_at_utc": "2026-12-18T20:31:25.394351Z",
+  "limitations": [],
+  "_http": {
+    "watch_status": 200
+  },
+  "metadata": {
+    "title_original": "Novos Estudos Revelam um T-Rex Ainda Mais ASSUSTADOR",
+    "channel_name": "Arquivo Jurássico",
+    "channel_url": "https://www.youtube.com/@Arquivo_Jur%C3%A1ssico",
+    "published_at": "2026-12-14T07:00:08-08:00",
+    "duration_sec": 1208,
+    "view_count": 905482,
+    "like_count": 19301
+  },
+  "packaging": {
+    "title": "Novos Estudos Revelam um T-Rex Ainda Mais ASSUSTADOR",
+    "title_length_chars": 52,
+    "title_has_question": false,
+    "title_has_number": false,
+    "thumbnail": {
+      "url": "https://i.ytimg.com/vi/BZ91HEqkr40/hqdefault.jpg",
+      "status": "observado",
+      "http_status": 200,
+      "content_type": "image/jpeg",
+      "bytes": 20487,
+      "dimensions": [
+        480,
+        360
+      ]
+    },
+    "chapters_count": 11,
+    "chapters": [
+      {
+        "start_sec": 0,
+        "label": "O dente no nariz"
+      },
+      {
+        "start_sec": 70,
+        "label": "O pintor que quase não enxergava"
+      },
+      {
+        "start_sec": 106,
+        "label": "Cem anos no meio do campo"
+      },
+      {
+        "start_sec": 149,
+        "label": "O urubu de nove toneladas"
+      },
+      {
+        "start_sec": 263,
+        "label": "O professor e as pegadas"
+      },
+      {
+        "start_sec": 387,
+        "label": "Onde ele vivia"
+      },
+      {
+        "start_sec": 476,
+        "label": "Onze elefantes e uma barraca"
+      },
+      {
+        "start_sec": 560,
+        "label": "O olho do bico de pato"
+      },
+      {
+        "start_sec": 670,
+        "label": "1.700 jogadores"
+      },
+      {
+        "start_sec": 788,
+        "label": "Ficar parado"
+      },
+      {
+        "start_sec": 1103,
+        "label": "Caçador"
+      }
+    ]
+  },
+  "transcript": {
+    "status": "observado",
+    "source": "painel público de transcrição no player (navegador local, sem login)",
+    "language": "não obtido",
+    "kind": "não obtido",
+    "available_tracks": [
+      {
+        "language": "en",
+        "kind": "asr"
+      },
+      {
+        "language": "pt",
+        "kind": "asr"
+      },
+      {
+        "language": "es",
+        "kind": "asr"
+      }
+    ],
+    "cue_count": 154,
+    "first_cues_sec": [
+      0,
+      4,
+      13,
+      20,
+      27
+    ],
+    "last_cues_sec": [
+      1172,
+      1180,
+      1189
+    ],
+    "missing_timestamps": 0,
+    "excerpts": [],
+    "reason": null
+  },
+  "description_signals": {
+    "present": true,
+    "cta_subscribe_term": "inscreva",
+    "sponsorship_terms": [],
+    "affiliate_terms": [],
+    "external_link_count": 12
+  },
+  "comments": {
+    "status": "observado",
+    "count": 896,
+    "loaded_rows": 20,
+    "readable_rows": 20,
+    "text_signals": "não obtido",
+    "reason": null
+  },
+  "frames": {
+    "status": "observado",
+    "thumbnail_observed": true,
+    "storyboard_spec_present": true,
+    "screenshots": [
+      {
+        "anchor_sec": 2,
+        "observed_sec": 2.238,
+        "file": "BZ91HEqkr40-2.jpg"
+      },
+      {
+        "anchor_sec": 604,
+        "observed_sec": 606.669,
+        "file": "BZ91HEqkr40-604.jpg"
+      },
+      {
+        "anchor_sec": 1087,
+        "observed_sec": 1090.451,
+        "file": "BZ91HEqkr40-1087.jpg"
+      }
+    ],
+    "motion": "não obtido",
+    "reason": null
+  },
+  "narrative": {
+    "chapters": [
+      {
+        "start_sec": 0,
+        "label": "O dente no nariz"
+      },
+      {
+        "start_sec": 70,
+        "label": "O pintor que quase não enxergava"
+      },
+      {
+        "start_sec": 106,
+        "label": "Cem anos no meio do campo"
+      },
+      {
+        "start_sec": 149,
+        "label": "O urubu de nove toneladas"
+      },
+      {
+        "start_sec": 263,
+        "label": "O professor e as pegadas"
+      },
+      {
+        "start_sec": 387,
+        "label": "Onde ele vivia"
+      },
+      {
+        "start_sec": 476,
+        "label": "Onze elefantes e uma barraca"
+      },
+      {
+        "start_sec": 560,
+        "label": "O olho do bico de pato"
+      },
+      {
+        "start_sec": 670,
+        "label": "1.700 jogadores"
+      },
+      {
+        "start_sec": 788,
+        "label": "Ficar parado"
+      },
+      {
+        "start_sec": 1103,
+        "label": "Caçador"
+      }
+    ],
+    "speech_cues": [
+      0,
+      4,
+      13,
+      20,
+      27
+    ],
+    "motion_status": "não obtido",
+    "audio_status": "não obtido"
+  },
+  "collection_errors": []
+}
