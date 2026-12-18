@@ -211,6 +211,21 @@ def parse_timedtext_json3(body: bytes) -> list[dict]:
     return cues
 
 
+def _timedtext_cues(chosen: dict, fetcher) -> tuple[list[dict], dict]:
+    """Único caminho timedtext (fmt=json3 sem duplicar), com diagnóstico da resposta."""
+    base = re.sub(r"([?&])fmt=[^&]*&", r"\1", chosen["baseUrl"])
+    base = re.sub(r"&fmt=[^&]*$", "", base)
+    url = base + ("&fmt=json3" if "?" in base else "?fmt=json3")
+    resp = fetcher(url)
+    diag = {
+        "http_status": resp.status,
+        "content_type": resp.content_type,
+        "body_length": len(resp.body),
+        "body_prefix": resp.body[:160].decode("utf-8", "ignore").replace("\n", " ")[:160],
+    }
+    return parse_timedtext_json3(resp.body), diag
+
+
 def collect_transcript_cues(video_id: str, fetcher=default_fetcher, language: str | None = None) -> dict:
     """Transcript-only: página pública + timedtext, sem metadados extras/navegador.
 
@@ -259,18 +274,8 @@ def collect_transcript_cues(video_id: str, fetcher=default_fetcher, language: st
     if not chosen.get("baseUrl"):
         result["reason"] = "faixa escolhida sem baseUrl"
         return result
-    base = re.sub(r"([?&])fmt=[^&]*&", r"\1", chosen["baseUrl"])
-    base = re.sub(r"&fmt=[^&]*$", "", base)
-    timedtext_url = base + ("&fmt=json3" if "?" in base else "?fmt=json3")
     try:
-        resp = fetcher(timedtext_url)
-        result["timedtext"] = {
-            "http_status": resp.status,
-            "content_type": resp.content_type,
-            "body_length": len(resp.body),
-            "body_prefix": resp.body[:160].decode("utf-8", "ignore").replace("\n", " ")[:160],
-        }
-        cues = parse_timedtext_json3(resp.body)
+        cues, result["timedtext"] = _timedtext_cues(chosen, fetcher)
     except Exception as exc:
         result["reason"] = f"timedtext: {type(exc).__name__}"
         return result
@@ -367,8 +372,7 @@ def collect_http(video_id: str, fetcher=default_fetcher) -> dict:
     }
     if chosen and chosen.get("baseUrl"):
         try:
-            res = fetcher(chosen["baseUrl"] + "&fmt=json3")
-            cues = parse_timedtext_json3(res.body)
+            cues, _diag = _timedtext_cues(chosen, fetcher)
             if cues:
                 transcript.update({
                     "status": "observado",

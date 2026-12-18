@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 
-from .core import run_batch
+from .core import run_batch, run_transcript_batch
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -21,9 +21,42 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--force", action="store_true", help="Reprocessar vídeos que já têm dossiê")
     parser.add_argument("--include-excerpts", type=int, default=0,
                         help="Excertos curtos de legenda por vídeo (padrão: 0 = nenhum)")
+    parser.add_argument("--transcript-only-batch", action="store_true",
+                        help="GCI-019: só .txt de transcrição dos aprovados no filtro título+descrição (browser captions-only)")
+    parser.add_argument("--max-transcripts-per-channel", type=int, default=3,
+                        help="Máx. de transcrições por canal neste modo (padrão: 3)")
     args = parser.parse_args(argv)
-    if args.days <= 0 or args.max_videos_per_channel < 0 or args.browser_limit < 0:
+    if args.days <= 0 or args.max_videos_per_channel < 0 or args.browser_limit < 0 or args.max_transcripts_per_channel < 0:
         parser.error("--days deve ser > 0 e limites não podem ser negativos")
+    if args.transcript_only_batch:
+        if args.no_browser:
+            parser.error("--no-browser contradiz --transcript-only-batch (requer browser captions-only)")
+        receipt = run_transcript_batch(
+            args.channels,
+            args.output_dir,
+            days=args.days,
+            max_transcripts_per_channel=args.max_transcripts_per_channel,
+            force=args.force,
+        )
+        print(json.dumps({
+            "output_dir": args.output_dir,
+            "days": args.days,
+            "mode": "transcript-only-batch",
+            "aggregate": receipt.get("aggregate"),
+            "channels": [
+                {
+                    "slug": c.get("slug"),
+                    "status": c.get("status"),
+                    "discovered": c.get("discovered_count"),
+                    "examined": c.get("examined_count"),
+                    "transcribed": c.get("transcribed_count"),
+                    "remaining_not_examined": c.get("remaining_not_examined"),
+                    "reason": c.get("reason"),
+                }
+                for c in receipt.get("channels", [])
+            ],
+        }, ensure_ascii=False))
+        return 0
 
     summary = run_batch(
         args.channels,

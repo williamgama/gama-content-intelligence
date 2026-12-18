@@ -43,7 +43,7 @@ function chromePath() {
 }
 
 const profile = mkdtempSync(join(tmpdir(), "gci012-chrome-"));
-mkdirSync(framesDir, { recursive: true });
+if (!captionsOnly) mkdirSync(framesDir, { recursive: true });
 const chrome = spawn(chromePath(), [
   "--headless=new",
   `--user-data-dir=${profile}`,
@@ -174,9 +174,10 @@ try {
   await click("ytd-watch-metadata #description-inline-expander #expand, ytd-watch-metadata #expand");
   await sleep(900);
   let clicked = false;
-  for (let attempt = 0; attempt < 16 && !clicked; attempt++) {
+  const attempts = captionsOnly ? 16 : 1;
+  for (let attempt = 0; attempt < attempts && !clicked; attempt++) {
     clicked = await js(`(() => { const b = [...document.querySelectorAll('button')].find((x) => /show transcript|mostrar transcri|transkript anzeigen/i.test(x.textContent) && x.getClientRects().length); if (b) { b.click(); return true; } return false; })()`);
-    if (!clicked) await sleep(400);
+    if (!clicked && captionsOnly) await sleep(400);
   }
   if (!clicked) errors.push("botão de transcrição não encontrado");
   await sleep(2100);
@@ -188,11 +189,11 @@ try {
     });
     const toSec = (s) => { if (!s) return null; const p = s.split(':').map(Number); return p.length === 3 ? p[0]*3600+p[1]*60+p[2] : p[0]*60+p[1]; };
     const secs = stamps.map(toSec).filter((x) => x !== null);
-    const texts = rows.map((r) => {
+    const texts = ${captionsOnly} ? rows.map((r) => {
       const parts = [...r.querySelectorAll('*')].filter((e) => e.childElementCount === 0).map((e) => e.innerText?.trim() || '').filter((s) => s && !/^\\d{1,3}:\\d{2}(:\\d{2})?$/.test(s));
       return parts.sort((a, b) => b.length - a.length)[0] || '';
-    });
-    const cues = stamps.map((s, i) => ({ start_sec: toSec(s), text: texts[i] || '' })).filter((c) => c.start_sec !== null && c.text);
+    }) : rows.map(() => '');
+    const cues = ${captionsOnly} ? stamps.map((s, i) => ({ start_sec: toSec(s), text: texts[i] || '' })).filter((c) => c.start_sec !== null && c.text) : [];
     return { rows: rows.length, first: secs.slice(0, 5), last: secs.slice(-3), missing: stamps.filter((x) => !x).length, cues };
   })()`);
   if (transcript) {

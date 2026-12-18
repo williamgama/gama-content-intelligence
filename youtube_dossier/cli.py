@@ -23,7 +23,8 @@ def _run_browser(video_id: str, frames_dir: Path, duration_sec, mode: str = "ful
     if not node:
         return {"errors": ["Node.js não encontrado para o coletor de navegador"]}
     script = Path(__file__).with_name("browser.mjs")
-    frames_dir.mkdir(parents=True, exist_ok=True)
+    if mode != "captions-only":
+        frames_dir.mkdir(parents=True, exist_ok=True)
     try:
         proc = subprocess.run(
             [node, str(script), video_id, str(frames_dir), str(duration_sec or 0), mode],
@@ -80,9 +81,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--transcript-only", action="store_true",
                         help="Só transcrição temporizada (sem navegador/metadados extras/comentários/frames); grava <id>.txt")
     parser.add_argument("--caption-language", help="Idioma da faixa de legenda para --transcript-only (ex.: pt); sem isto, exige defaultAudioLanguage inequívoco")
-    parser.add_argument("--transcript-source", choices=["http", "browser"], default="http",
-                        help="Fonte da transcrição em --transcript-only: http (timedtext) ou browser (painel, só captions)")
+    parser.add_argument("--transcript-source", choices=["http", "browser"], default=None,
+                        help="Fonte em --transcript-only: http (timedtext) ou browser (painel, só captions); padrão em transcript-only: browser")
     args = parser.parse_args(argv)
+    if args.transcript_source and not args.transcript_only:
+        parser.error("--transcript-source requer --transcript-only")
+    if args.caption_language and not args.transcript_only:
+        parser.error("--caption-language requer --transcript-only")
+    if args.transcript_only and (args.transcript_source or "browser") == "browser" and args.no_browser:
+        parser.error("--no-browser contradiz --transcript-source browser")
 
     try:
         video_id = normalize_video_id(args.url_or_id)
@@ -93,7 +100,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.transcript_only:
         out_dir = Path(args.output_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
-        if args.transcript_source == "browser":
+        source = args.transcript_source or "browser"
+        if source == "browser" and args.caption_language:
+            print("aviso: --caption-language ignorado no modo browser; idioma não verificado (painel não expõe a faixa)", file=sys.stderr)
+        if source == "browser":
             browser_result = _run_browser(video_id, out_dir / "frames", 0, mode="captions-only") or {}
             cues = browser_result.get("cues") or []
             result = {
@@ -123,7 +133,7 @@ def main(argv: list[str] | None = None) -> int:
             "cue_count": result.get("cue_count", 0),
             "language": result.get("language"),
             "txt": str(txt_path) if txt_path else None,
-            "source": args.transcript_source,
+            "source": source,
             "timedtext": result.get("timedtext"),
             "reason": result.get("reason"),
         }, ensure_ascii=False))
