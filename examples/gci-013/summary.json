@@ -1,6 +1,6 @@
 {
   "schema_version": "gci-013-channel-batch/1",
-  "generated_at_utc": "2026-12-18T20:32:25.438537Z",
+  "generated_at_utc": "2026-12-18T20:35:04.131551Z",
   "denominator_note": "agregados contam somente os dossiês analisados abaixo; não estimam o canal nem o mercado",
   "aggregate": {
     "videos_analyzed": 2,
@@ -9,7 +9,9 @@
     "with_number_title": 0,
     "with_cta_subscribe": 2,
     "with_sponsorship_terms": 0,
-    "comment_counts_observed": 1
+    "comment_counts_observed": 1,
+    "channels_capped": 1,
+    "remaining_not_examined_total": 8
   },
   "videos": [
     {
@@ -67,7 +69,8 @@
           "count": 896,
           "loaded_rows": 20,
           "readable_rows": 20,
-          "text_signals": "não obtido"
+          "text_signals": "não obtido",
+          "evidence_field": "comments.* (+ source_url do vídeo)"
         }
       }
     },
@@ -126,7 +129,8 @@
           "count": "não obtido",
           "loaded_rows": "não obtido",
           "readable_rows": "não obtido",
-          "text_signals": "não obtido"
+          "text_signals": "não obtido",
+          "evidence_field": "comments.* (+ source_url do vídeo)"
         }
       }
     }
@@ -140,6 +144,16 @@
       "reason": null,
       "discovered_count": 10,
       "eligible_written": 2,
+      "examined_count": 2,
+      "remaining_not_examined": 8,
+      "max_videos_per_channel": 2,
+      "truncation": {
+        "max_videos_per_channel": 2,
+        "examined_count": 2,
+        "discovered_count": 10,
+        "remaining_not_examined": 8,
+        "capped": true
+      },
       "videos": [
         {
           "video_id": "BZ91HEqkr40",
@@ -170,7 +184,7 @@
           "packaging_title": "O T-Rex Sobreviveria à MORDIDA do Giganotossauro?"
         }
       ],
-      "generated_at_utc": "2026-12-18T20:32:25.435134Z"
+      "generated_at_utc": "2026-12-18T20:35:04.128043Z"
     }
   ]
 }

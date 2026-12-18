@@ -126,6 +126,9 @@ class TestRunBatch(unittest.TestCase):
             self.assertEqual(by_slug["status"], "concluído")
             self.assertEqual(by_slug["discovered_count"], 3)
             self.assertEqual(by_slug["eligible_written"], 2)  # V2 fora da janela
+            self.assertEqual(by_slug["examined_count"], 3)
+            self.assertEqual(by_slug["remaining_not_examined"], 0)
+            self.assertFalse(by_slug["truncation"]["capped"])
             statuses = {e["video_id"]: e["status"] for e in by_slug["videos"]}
             self.assertEqual(statuses[V1], "written")
             self.assertEqual(statuses[V3], "written")
@@ -152,6 +155,23 @@ class TestRunBatch(unittest.TestCase):
             self.assertEqual(calls, [])
             statuses2 = {e["video_id"]: e["status"] for e in resumed["channels"][0]["videos"]}
             self.assertEqual(statuses2[V1], "exists_resumed")
+
+    def test_cap_truncation_explicit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            summary = run_batch(
+                ["@canalteste"], out, days=30, max_videos_per_channel=1,
+                no_browser=True, fetch_channel_html=lambda url: _channel_html(),
+                collect_video=_fake_collect, run_browser_fn=_fake_browser, now=NOW,
+            )
+            index = summary["channels"][0]
+            self.assertEqual(index["discovered_count"], 3)
+            self.assertEqual(index["examined_count"], 1)
+            self.assertEqual(index["remaining_not_examined"], 2)
+            self.assertTrue(index["truncation"]["capped"])
+            self.assertEqual(summary["aggregate"]["channels_capped"], 1)
+            self.assertEqual(summary["aggregate"]["remaining_not_examined_total"], 2)
+            self.assertIn("Restantes não examinados", (out / "summary.md").read_text())
 
     def test_inaccessible_channel_continues(self):
         def fetch(url):

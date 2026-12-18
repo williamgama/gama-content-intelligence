@@ -32,7 +32,7 @@ python3 -m channel_batch @Arquivo_Jurássico --days 30 --max-videos-per-channel 
   --no-browser --output-dir /tmp/gci013-live   # retomada
 ```
 
-- Descobertos na primeira carga da aba: **10**. Escritos na janela: **2** (`BZ91HEqkr40`, 2026-12-14; `WxBgpoRx7eY`, 2026-12-06). Exemplos versionados em [`examples/gci-013/`](../examples/gci-013/summary.md) (índice, resumo e os dois dossiês; imagens fora do Git).
+- Descobertos na primeira carga da aba: **10**. Escritos na janela: **2** (`BZ91HEqkr40`, 2026-12-14; `WxBgpoRx7eY`, 2026-12-06). **Truncamento explícito:** examinados 2, restantes não examinados **8** pelo teto de 2/canal — registrado em `truncation` no índice/resumo (`channels_capped=1`, `remaining_not_examined_total=8`). Exemplos versionados em [`examples/gci-013/`](../examples/gci-013/summary.md) (índice, resumo e os dois dossiês; imagens fora do Git).
 - `BZ91HEqkr40`: transcrição observada (**154 cues**), comentários contados, frames amostrados. `WxBgpoRx7eY`: metadados/capítulos observados; transcrição/comentários **não obtidos** porque o teto de navegador desta execução era 1.
 - Resumo comparativo (denominador = 2 dossiês): com timestamps 1/2; título-pergunta 1/2; título-número 0/2; CTA de inscrição na descrição 2/2; termos de patrocínio 0/2; contagens de comentários observadas 1/2. Sinais apontam para `source_url` + campo (`packaging.title`, `packaging.chapters`, `description_signals`, `comments`); não são conclusões de retenção/demanda.
 - Retomada: a segunda execução retornou `exists_resumed` para os dois vídeos, sem nova coleta.

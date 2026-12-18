@@ -306,6 +306,17 @@ def build_summary(records: list[dict]) -> dict:
     }
 
 
+def _truncation(max_videos_per_channel: int, examined_count: int, discovered_count: int) -> dict:
+    remaining = max(0, discovered_count - examined_count)
+    return {
+        "max_videos_per_channel": max_videos_per_channel,
+        "examined_count": examined_count,
+        "discovered_count": discovered_count,
+        "remaining_not_examined": remaining,
+        "capped": remaining > 0,
+    }
+
+
 def _render_summary_md(summary: dict) -> str:
     agg = summary.get("aggregate", {})
     lines = [
@@ -315,6 +326,20 @@ def _render_summary_md(summary: dict) -> str:
         f"- Vídeos analisados: {agg.get('videos_analyzed')} (denominador dos agregados)",
         f"- Com timestamps: {agg.get('with_transcript_timestamps')}; título-pergunta: {agg.get('with_question_title')}; título-número: {agg.get('with_number_title')}",
         f"- CTA inscrever-se na descrição: {agg.get('with_cta_subscribe')}; termos de patrocínio: {agg.get('with_sponsorship_terms')}; contagens de comentários observadas: {agg.get('comment_counts_observed')}",
+        "",
+        "## Canais e truncamento",
+        "",
+        "| Canal | Estado | Descobertos | Examinados | Em janela (escritos/retomados) | Restantes não examinados | Teto atingido |",
+        "|---|---|---:|---:|---:|---:|---|",
+    ]
+    for channel in summary.get("channels", []):
+        trunc = channel.get("truncation") or {}
+        lines.append(
+            f"| {channel.get('slug')} | {channel.get('status')} | {channel.get('discovered_count')} "
+            f"| {trunc.get('examined_count', channel.get('examined_count'))} | {channel.get('eligible_written')} "
+            f"| {trunc.get('remaining_not_examined', channel.get('remaining_not_examined'))} | {trunc.get('capped')} |"
+        )
+    lines += [
         "",
         "| Vídeo | Canal | Título | Cues | Comentários | CTA/patrocínio |",
         "|---|---|---|---:|---|---|",
@@ -338,7 +363,8 @@ def _render_index_md(index: dict) -> str:
         "",
         f"- Página: {index.get('page_url')}",
         f"- Estado: {index.get('status')}",
-        f"- Descobertos: {index.get('discovered_count')}; escritos/retomados em janela: {index.get('eligible_written')}",
+        f"- Descobertos: {index.get('discovered_count')}; examinados: {index.get('examined_count')}; escritos/retomados em janela: {index.get('eligible_written')}",
+        f"- Restantes não examinados (teto {index.get('max_videos_per_channel')} por canal): {index.get('remaining_not_examined')}",
         "",
         "| Vídeo | Título | Publicado | Views | Transcrição | Estado |",
         "|---|---|---|---:|---|---|",
@@ -395,7 +421,9 @@ def run_batch(
             slug = "canal-invalido"
             index = {"channel_input": raw_channel, "page_url": NOT_OBTAINED, "slug": slug,
                      "status": "inacessível", "reason": str(exc), "discovered_count": 0,
-                     "eligible_written": 0, "videos": []}
+                     "eligible_written": 0, "examined_count": 0, "remaining_not_examined": 0,
+                     "max_videos_per_channel": max_videos_per_channel,
+                     "truncation": _truncation(max_videos_per_channel, 0, 0), "videos": []}
             channel_indexes.append(index)
             progress["channels"][slug] = {"status": "inacessível", "reason": str(exc), "videos": {}}
             _save_progress(out, progress)
@@ -412,7 +440,9 @@ def run_batch(
             reason = f"página do canal inacessível nesta sessão: {type(exc).__name__}"
             index = {"channel_input": raw_channel, "page_url": page_url, "slug": slug,
                      "status": "inacessível", "reason": reason, "discovered_count": 0,
-                     "eligible_written": 0, "videos": []}
+                     "eligible_written": 0, "examined_count": 0, "remaining_not_examined": 0,
+                     "max_videos_per_channel": max_videos_per_channel,
+                     "truncation": _truncation(max_videos_per_channel, 0, 0), "videos": []}
             channel_indexes.append(index)
             progress["channels"][slug].update({"status": "inacessível", "reason": reason})
             _save_progress(out, progress)
@@ -421,7 +451,9 @@ def run_batch(
             reason = "nenhum upload parseável na primeira carga da página pública de vídeos"
             index = {"channel_input": raw_channel, "page_url": page_url, "slug": slug,
                      "status": "inacessível", "reason": reason, "discovered_count": 0,
-                     "eligible_written": 0, "videos": []}
+                     "eligible_written": 0, "examined_count": 0, "remaining_not_examined": 0,
+                     "max_videos_per_channel": max_videos_per_channel,
+                     "truncation": _truncation(max_videos_per_channel, 0, 0), "videos": []}
             channel_indexes.append(index)
             progress["channels"][slug].update({"status": "inacessível", "reason": reason})
             _save_progress(out, progress)
@@ -506,6 +538,10 @@ def run_batch(
             "reason": None,
             "discovered_count": len(candidates),
             "eligible_written": eligible_written,
+            "examined_count": len(entries),
+            "remaining_not_examined": max(0, len(candidates) - len(entries)),
+            "max_videos_per_channel": max_videos_per_channel,
+            "truncation": _truncation(max_videos_per_channel, len(entries), len(candidates)),
             "videos": entries,
             "generated_at_utc": now_utc(),
         }
@@ -517,6 +553,12 @@ def run_batch(
 
     summary = build_summary(summary_records)
     summary["channels"] = channel_indexes
+    summary["aggregate"]["channels_capped"] = sum(
+        1 for c in channel_indexes if (c.get("truncation") or {}).get("capped")
+    )
+    summary["aggregate"]["remaining_not_examined_total"] = sum(
+        int((c.get("truncation") or {}).get("remaining_not_examined") or 0) for c in channel_indexes
+    )
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (out / "summary.md").write_text(_render_summary_md(summary), encoding="utf-8")
     _save_progress(out, progress)

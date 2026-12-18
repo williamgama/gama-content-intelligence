@@ -2,7 +2,8 @@
 
 - Página: https://www.youtube.com/@Arquivo_Jur%C3%A1ssico/videos
 - Estado: concluído
-- Descobertos: 10; escritos/retomados em janela: 2
+- Descobertos: 10; examinados: 2; escritos/retomados em janela: 2
+- Restantes não examinados (teto 2 por canal): 8
 
 | Vídeo | Título | Publicado | Views | Transcrição | Estado |
 |---|---|---|---:|---|---|
