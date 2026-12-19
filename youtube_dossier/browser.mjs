@@ -20,6 +20,7 @@ const result = {
   cue_first_sec: [],
   cue_last_sec: [],
   cue_missing_timestamps: null,
+  transcript_absent_confirmed: false,
   cues: [],
   screenshots: [],
   errors,
@@ -106,17 +107,19 @@ try {
   await rpc("Page.navigate", { url: `https://www.youtube.com/watch?v=${videoId}` });
   await sleep(4500);
   let media = await js(mediaExpr);
-  if (media?.paused) {
-    await click("#movie_player .ytp-large-play-button, #movie_player .ytp-play-button");
-    await sleep(2500);
-    media = await js(mediaExpr);
+  if (!captionsOnly) {
+    if (media?.paused) {
+      await click("#movie_player .ytp-large-play-button, #movie_player .ytp-play-button");
+      await sleep(2500);
+      media = await js(mediaExpr);
+    }
+    for (let k = 0; k < 21 && media && (media.ad || (expectedDuration && Math.abs((media.duration ?? 0) - expectedDuration) > 2)); k++) {
+      await click("#movie_player .ytp-skip-ad-button, #movie_player .ytp-ad-skip-button");
+      await sleep(1700);
+      media = await js(mediaExpr);
+    }
+    if (!media?.videoWidth || media.ad) errors.push("player não expôs o conteúdo do vídeo (anúncio/erro) nesta sessão");
   }
-  for (let k = 0; k < 21 && media && (media.ad || (expectedDuration && Math.abs((media.duration ?? 0) - expectedDuration) > 2)); k++) {
-    await click("#movie_player .ytp-skip-ad-button, #movie_player .ytp-ad-skip-button");
-    await sleep(1700);
-    media = await js(mediaExpr);
-  }
-  if (!media?.videoWidth || media.ad) errors.push("player não expôs o conteúdo do vídeo (anúncio/erro) nesta sessão");
 
   if (!captionsOnly) {
     const likeLabel = await js(`document.querySelector('like-button-view-model button')?.getAttribute('aria-label') || null`);
@@ -168,7 +171,7 @@ try {
       errors.push(`frame em ~${anchor}s: ${e.message}`);
     }
   }
-  await js(`document.querySelector('#movie_player video')?.pause()`);
+  if (!captionsOnly) await js(`document.querySelector('#movie_player video')?.pause()`);
 
   // Transcrição: apenas contagem e timestamps; nenhum texto sai do coletor.
   await click("ytd-watch-metadata #description-inline-expander #expand, ytd-watch-metadata #expand");
@@ -178,6 +181,24 @@ try {
   for (let attempt = 0; attempt < attempts && !clicked; attempt++) {
     clicked = await js(`(() => { const b = [...document.querySelectorAll('button')].find((x) => /show transcript|mostrar transcri|transkript anzeigen/i.test(x.textContent) && x.getClientRects().length); if (b) { b.click(); return true; } return false; })()`);
     if (!clicked && captionsOnly) await sleep(400);
+  }
+  if (!clicked && captionsOnly) {
+    // Único acionamento do player neste modo: só se o painel direto falhar.
+    let rescue = await js(mediaExpr);
+    if (rescue?.paused) {
+      await click("#movie_player .ytp-large-play-button, #movie_player .ytp-play-button");
+      await sleep(1500);
+      rescue = await js(mediaExpr);
+    }
+    for (let k = 0; k < 10 && rescue?.ad; k++) {
+      await click("#movie_player .ytp-skip-ad-button, #movie_player .ytp-ad-skip-button");
+      await sleep(1200);
+      rescue = await js(mediaExpr);
+    }
+    for (let attempt = 0; attempt < 8 && !clicked; attempt++) {
+      clicked = await js(`(() => { const b = [...document.querySelectorAll('button')].find((x) => /show transcript|mostrar transcri|transkript anzeigen/i.test(x.textContent) && x.getClientRects().length); if (b) { b.click(); return true; } return false; })()`);
+      if (!clicked) await sleep(400);
+    }
   }
   if (!clicked) errors.push("botão de transcrição não encontrado");
   await sleep(2100);
@@ -194,7 +215,11 @@ try {
       return parts.sort((a, b) => b.length - a.length)[0] || '';
     }) : rows.map(() => '');
     const cues = ${captionsOnly} ? stamps.map((s, i) => ({ start_sec: toSec(s), text: texts[i] || '' })).filter((c) => c.start_sec !== null && c.text) : [];
-    return { rows: rows.length, first: secs.slice(0, 5), last: secs.slice(-3), missing: stamps.filter((x) => !x).length, cues };
+    const panel = document.querySelector('ytd-transcript-renderer, #transcript, ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-searchable-transcript"]');
+    const panelStyle = panel ? getComputedStyle(panel) : null;
+    const panelVisible = !!panel && panel.getClientRects().length > 0 && panelStyle.visibility !== 'hidden' && panelStyle.display !== 'none';
+    const panelLoading = panel ? (!!panel.querySelector('tp-yt-paper-spinner-lite, [aria-busy="true"]') || panel.getAttribute('aria-busy') === 'true') : true;
+    return { rows: rows.length, first: secs.slice(0, 5), last: secs.slice(-3), missing: stamps.filter((x) => !x).length, cues, panelOpen: panelVisible && !panelLoading };
   })()`);
   if (transcript) {
     result.transcript_rows = transcript.rows;
@@ -202,6 +227,7 @@ try {
     result.cue_last_sec = transcript.last;
     result.cue_missing_timestamps = transcript.missing;
     if (captionsOnly && transcript.cues?.length) result.cues = transcript.cues;
+    if (captionsOnly && clicked && transcript.rows === 0 && transcript.panelOpen) result.transcript_absent_confirmed = true;
   }
 
   if (!captionsOnly) {
