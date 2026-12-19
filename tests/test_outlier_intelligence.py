@@ -44,10 +44,12 @@ def snap(video_id, age_days, views, channel="chanA", language="en",
     return data
 
 
-def own_cohort(focal_views=250, comparable_views=None):
+def own_cohort(focal_views=250, comparable_views=None, focal_subscribers=100):
+    # focal_subscribers=100: views/inscritos do focal = 2,5 (banda breaking_out,
+    # acima do piso 1,0 do criterio registrado GCI-028) nos casos sinteticos existentes.
     if comparable_views is None:
         comparable_views = [100] * 10
-    snaps = [snap("focal001", 7, focal_views)]
+    snaps = [snap("focal001", 7, focal_views, subscribers=focal_subscribers)]
     snaps += [snap(f"cand{i:02d}", 7, v)
               for i, v in enumerate(comparable_views, start=1)]
     return snaps
@@ -143,7 +145,7 @@ class TestMinimums(unittest.TestCase):
         self.assertIn("insufficient_cohort", reason_codes(res))
 
     def test_peers_sufficient(self):
-        snaps = [snap("focal001", 7, 250, channel="chanFocal")]
+        snaps = [snap("focal001", 7, 250, channel="chanFocal", subscribers=100)]
         channels = ["pA", "pB", "pC", "pD", "pE"]
         for i in range(20):
             snaps.append(snap(f"peer{i:02d}", 7, 100, channel=channels[i % 5]))
@@ -233,6 +235,135 @@ class TestMissingZeroAndControls(unittest.TestCase):
         self.assertEqual((res["cohort"]["q1_views"], res["cohort"]["q3_views"]), (32.5, 77.5))
 
 
+class TestViewsPerSubscriberCriterion(unittest.TestCase):
+    """GCI-028: views/inscritos como criterio registrado, com travas."""
+
+    def test_discovery_strong_registered_outlier(self):
+        snaps = [snap("focal001", 7, 50000, subscribers=1000)]
+        snaps += [snap(f"cand{i:02d}", 7, 100) for i in range(1, 11)]
+        res = analyze_snapshots(snaps, "focal001")
+        crit = res["views_per_subscriber_criterion"]
+        self.assertEqual(res["classification"], "outlier")
+        self.assertAlmostEqual(res["views_per_subscriber"], 50.0)
+        self.assertAlmostEqual(crit["value"], 50.0)
+        self.assertEqual(crit["band"], "discovery_strong")
+        self.assertTrue(crit["registered"])
+        self.assertTrue(crit["applied"])
+        self.assertFalse(crit["blocks_outlier"])
+        self.assertTrue(crit["cohort_commensurable"])
+        self.assertIn("views_per_subscriber_registered", reason_codes(res))
+        self.assertIn("views_per_subscriber_discovery_strong", reason_codes(res))
+        self.assertEqual(res["parameters"]["views_per_subscriber_floor"], 1.0)
+        self.assertEqual(res["parameters"]["views_per_subscriber_discovery"], 10.0)
+
+    def test_below_floor_blocks_median_outlier(self):
+        # Razao vs mediana alta (2,5x) mas views << inscritos: dentro da base.
+        snaps = [snap("focal001", 7, 250, subscribers=100000)]
+        snaps += [snap(f"cand{i:02d}", 7, 100) for i in range(1, 11)]
+        res = analyze_snapshots(snaps, "focal001")
+        crit = res["views_per_subscriber_criterion"]
+        self.assertAlmostEqual(res["outlier_ratio"], 2.5)
+        self.assertEqual(res["classification"], "not_outlier")
+        self.assertEqual(crit["band"], "within_subscriber_base")
+        self.assertTrue(crit["blocks_outlier"])
+        self.assertIn("views_per_subscriber_below_floor_blocks_outlier",
+                      reason_codes(res))
+
+    def test_missing_subscribers_unknown_not_registered(self):
+        # OC7-1: sem denominador, applied=false; mediana vira diagnostico separado.
+        snaps = own_cohort(focal_views=250)
+        snaps[0]["subscribers"] = None
+        res = analyze_snapshots(snaps, "focal001")
+        crit = res["views_per_subscriber_criterion"]
+        self.assertIsNone(res["views_per_subscriber"])
+        self.assertEqual(crit["band"], "unknown")
+        self.assertFalse(crit["registered"])
+        self.assertFalse(crit["applied"])
+        self.assertTrue(crit["blocks_classification"])
+        self.assertIn("views_per_subscriber_not_computable", reason_codes(res))
+        self.assertIn("views_per_subscriber_blocks_classification", reason_codes(res))
+        self.assertEqual(res["classification"], "insufficient_data")
+        self.assertEqual(res["confidence"], "low")
+        self.assertEqual(res["median_ratio_diagnostic"], "outlier")
+        self.assertAlmostEqual(res["outlier_ratio"], 2.5)
+
+    def test_cohort_sparse_subscribers_lock_recorded(self):
+        # OC7-2: subconjunto sem inscritos nao sustenta classificacao combinada.
+        snaps = [snap("focal001", 7, 250, subscribers=100)]
+        snaps += [snap(f"cand{i:02d}", 7, 100, subscribers=None)
+                  for i in range(1, 11)]
+        res = analyze_snapshots(snaps, "focal001")
+        crit = res["views_per_subscriber_criterion"]
+        self.assertEqual(crit["cohort_with_subscribers_n"], 0)
+        self.assertFalse(crit["cohort_commensurable"])
+        self.assertFalse(crit["applied"])
+        self.assertIn("views_per_subscriber_cohort_sparse", reason_codes(res))
+        self.assertIn("views_per_subscriber_blocks_classification", reason_codes(res))
+        self.assertEqual(res["classification"], "insufficient_data")
+        self.assertEqual(res["median_ratio_diagnostic"], "outlier")
+
+    def test_peers_subscriber_subset_concentration_lock(self):
+        # OC7-2 (caso concreto): 20/40 com inscritos, 3 canais, 40% num so.
+        snaps = [snap("focal001", 7, 250, channel="chanFocal", subscribers=100)]
+        plan = (["bigChan"] * 8 + ["pA"] * 6 + ["pB"] * 6
+                + ["pC"] * 5 + ["pD"] * 5 + ["pE"] * 5 + ["pF"] * 5)
+        for i, ch in enumerate(plan):
+            subs = 1000 if i < 20 else None
+            snaps.append(snap(f"peer{i:02d}", 7, 100, channel=ch, subscribers=subs))
+        res = analyze_snapshots(snaps, "focal001", scope="peers")
+        crit = res["views_per_subscriber_criterion"]
+        self.assertEqual(crit["cohort_with_subscribers_n"], 20)
+        self.assertEqual(crit["cohort_subscribers_channels"], 3)
+        self.assertAlmostEqual(crit["cohort_subscribers_max_channel_share"], 0.4)
+        self.assertFalse(crit["cohort_commensurable"])
+        self.assertEqual(res["classification"], "insufficient_data")
+        self.assertEqual(res["median_ratio_diagnostic"], "outlier")
+
+    def test_nan_inf_thresholds_rejected_api(self):
+        # OC7-3: NaN/infinito rejeitados em todos os limiares (API).
+        snaps = own_cohort()
+        for kw in ({"outlier_ratio_threshold": float("nan")},
+                   {"outlier_ratio_threshold": float("inf")},
+                   {"duration_ratio": float("nan")},
+                   {"views_per_subscriber_floor": float("inf")},
+                   {"views_per_subscriber_floor": float("nan")},
+                   {"views_per_subscriber_discovery": float("inf")},
+                   {"tolerance_days": float("nan")}):
+            with self.assertRaises(ValueError):
+                analyze_snapshots(snaps, "focal001", **kw)
+
+    def test_below_floor_with_blocked_cohort_not_blocks_outlier(self):
+        # OC7 re-QA: coorte bloqueada + abaixo do piso => blocks_outlier=false
+        # (inerte) e blocks_classification=true; mediana so como diagnostico.
+        snaps = [snap("focal001", 7, 250, subscribers=100000)]
+        snaps += [snap(f"cand{i:02d}", 7, 100, subscribers=None)
+                  for i in range(1, 11)]
+        res = analyze_snapshots(snaps, "focal001")
+        crit = res["views_per_subscriber_criterion"]
+        self.assertEqual(crit["band"], "within_subscriber_base")
+        self.assertFalse(crit["blocks_outlier"])
+        self.assertTrue(crit["blocks_classification"])
+        self.assertFalse(crit["applied"])
+        self.assertEqual(res["classification"], "insufficient_data")
+        self.assertEqual(res["median_ratio_diagnostic"], "outlier")
+        self.assertNotIn("views_per_subscriber_below_floor_blocks_outlier",
+                         reason_codes(res))
+
+    def test_insufficient_cohort_criterion_not_applied(self):
+        res = analyze_snapshots(own_cohort(comparable_views=[100] * 9), "focal001")
+        crit = res["views_per_subscriber_criterion"]
+        self.assertEqual(res["classification"], "insufficient_data")
+        self.assertIsNone(res["outlier_ratio"])
+        self.assertFalse(crit["applied"])
+
+    def test_custom_floor_via_parameter(self):
+        snaps = own_cohort(focal_views=250, focal_subscribers=100000)
+        res = analyze_snapshots(snaps, "focal001", views_per_subscriber_floor=0.001)
+        self.assertEqual(res["classification"], "outlier")
+        self.assertEqual(res["parameters"]["views_per_subscriber_floor"], 0.001)
+        self.assertEqual(res["views_per_subscriber_criterion"]["band"], "breaking_out")
+
+
 class TestCLI(unittest.TestCase):
     def test_cli_json_output(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -250,6 +381,26 @@ class TestCLI(unittest.TestCase):
             self.assertEqual(result["classification"], "outlier")
             self.assertEqual(result["schema_version"], "gci-outlier/1")
             self.assertTrue(result["reasons"])
+
+    def test_cli_nan_floor_rejected(self):
+        # OC7-3: NaN via CLI deve falhar (exit 2), nunca classificar.
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "snaps.json"
+            src.write_text(json.dumps({"snapshots": own_cohort()}), encoding="utf-8")
+            proc = subprocess.run(
+                [sys.executable, "-m", "outlier_intelligence",
+                 "--input", str(src), "--focal-video-id", "focal001",
+                 "--views-per-subscriber-floor", "nan"],
+                cwd=REPO_ROOT, capture_output=True, text=True, timeout=60)
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("finito", proc.stderr)
+
+
+class TestFocalScope(unittest.TestCase):
+    def test_repertoire_not_in_published_tree(self):
+        # OC7 re-QA: repertorio GCI-028 fora do PR focal de codigo (copia privada).
+        self.assertFalse(
+            (REPO_ROOT / "research" / "gci-028-outlier-repertoire.md").exists())
 
 
 if __name__ == "__main__":

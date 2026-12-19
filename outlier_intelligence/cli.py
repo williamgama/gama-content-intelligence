@@ -35,6 +35,10 @@ def build_parser():
     p.add_argument("--outlier-ratio-threshold", type=float, default=2.0)
     p.add_argument("--duration-ratio", type=float, default=2.0,
                    help="candidato compativel se duracao em [focal/ratio, focal*ratio]")
+    p.add_argument("--views-per-subscriber-floor", type=float, default=1.0,
+                   help="piso registrado de views/inscritos para classificar outlier (GCI-028)")
+    p.add_argument("--views-per-subscriber-discovery", type=float, default=10.0,
+                   help="limiar da banda discovery_strong de views/inscritos")
     p.add_argument("--output", default=None, help="arquivo JSON de saida (padrao: stdout)")
     return p
 
@@ -49,7 +53,9 @@ def main(argv=None):
             tolerance_days=args.tolerance_days,
             dedupe_policy=args.dedupe_policy,
             outlier_ratio_threshold=args.outlier_ratio_threshold,
-            duration_ratio=args.duration_ratio)
+            duration_ratio=args.duration_ratio,
+            views_per_subscriber_floor=args.views_per_subscriber_floor,
+            views_per_subscriber_discovery=args.views_per_subscriber_discovery)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"erro: {exc}", file=sys.stderr)
         return 2
