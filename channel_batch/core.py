@@ -719,22 +719,50 @@ def run_transcript_batch(
                 break
             prev = (prog_ch.get("videos") or {}).get(vid)
             if prev and not force and prev.get("status") in terminal:
-                status = "exists_resumed" if prev.get("status") == "transcrito" else prev.get("status")
-                entries.append({
-                    "video_id": vid, "source_url": candidate.get("source_url"),
-                    "title": prev.get("title") or candidate.get("title"),
-                    "published_at": prev.get("published_at"),
-                    "classification": prev.get("classification"),
-                    "status": status, "reason": prev.get("reason"),
-                    "txt": prev.get("txt"), "cues": prev.get("cues"),
-                })
-                examined += 1
+                # Retomada só vale com a janela atual e, para transcrito, com o .txt íntegro.
+                prev_published = parse_iso_datetime(prev.get("published_at"))
+                if prev_published is None or not (window_start <= prev_published <= current):
+                    entry = {"video_id": vid, "source_url": candidate.get("source_url"),
+                             "title": prev.get("title") or candidate.get("title"),
+                             "published_at": prev.get("published_at"), "classification": "excluir",
+                             "status": "excluido",
+                             "reason": f"publicado em {(prev_published.date() if prev_published else 'data desconhecida')} fora da janela atual de {days}d",
+                             "txt": None, "cues": None}
+                    entries.append(entry)
+                    examined += 1
+                    totals["excluido"] += 1
+                    prog_ch["videos"][vid] = {"status": "excluido", "classification": "excluir",
+                                              "reason": entry["reason"], "title": entry["title"],
+                                              "published_at": entry["published_at"]}
+                    save_progress()
+                    continue
+                resume_ok = True
                 if prev.get("status") == "transcrito":
-                    transcribed += 1
-                    totals["transcrito"] += 1
-                elif prev.get("status") in terminal:
-                    totals[prev["status"]] += 1
-                continue
+                    txt_path = channel_dir / f"{vid}.txt"
+                    resume_ok = txt_path.is_file() and txt_path.stat().st_size > 0
+                    if resume_ok and isinstance(prev.get("cues"), int):
+                        try:
+                            resume_ok = len([l for l in txt_path.read_text(encoding="utf-8").splitlines() if l.strip()]) == prev["cues"]
+                        except Exception:
+                            resume_ok = False
+                if resume_ok:
+                    status = "exists_resumed" if prev.get("status") == "transcrito" else prev.get("status")
+                    entries.append({
+                        "video_id": vid, "source_url": candidate.get("source_url"),
+                        "title": prev.get("title") or candidate.get("title"),
+                        "published_at": prev.get("published_at"),
+                        "classification": prev.get("classification"),
+                        "status": status, "reason": prev.get("reason"),
+                        "txt": prev.get("txt"), "cues": prev.get("cues"),
+                    })
+                    examined += 1
+                    if prev.get("status") == "transcrito":
+                        transcribed += 1
+                        totals["transcrito"] += 1
+                    elif prev.get("status") in terminal:
+                        totals[prev["status"]] += 1
+                    continue
+                # .txt ausente/íntegro inválido: cai para o processamento normal abaixo.
             rel_age = parse_relative_age_days(candidate.get("published_text"))
             if rel_age is not None and rel_age > days + 2:
                 entry = {"video_id": vid, "source_url": candidate.get("source_url"), "title": candidate.get("title"),
@@ -786,21 +814,35 @@ def run_transcript_batch(
                         bres = run_browser_captions(vid, channel_dir / "frames") or {}
                     except Exception as exc:
                         bres = {"errors": [f"coletor de navegador: {type(exc).__name__}"], "cues": []}
-                    cues = bres.get("cues") or []
+                    raw_cues = bres.get("cues") or []
+                    cues = [
+                        c for c in raw_cues
+                        if isinstance(c, dict)
+                        and isinstance(c.get("start_sec"), (int, float))
+                        and str(c.get("text") or "").strip()
+                    ]
                     if cues:
                         txt_rel = f"{slug}/{vid}.txt"
-                        (channel_dir / f"{vid}.txt").write_text(
-                            "\n".join(f"[{_format_ts(c['start_sec'])}] {c['text']}" for c in cues) + "\n",
-                            encoding="utf-8",
-                        )
-                        entry = {**base, "classification": "incluir", "status": "transcrito",
-                                 "reason": None, "txt": txt_rel, "cues": len(cues)}
-                        transcribed += 1
+                        try:
+                            tmp_txt = channel_dir / f"{vid}.txt.tmp"
+                            tmp_txt.write_text(
+                                "\n".join(f"[{_format_ts(c['start_sec'])}] {c['text']}" for c in cues) + "\n",
+                                encoding="utf-8",
+                            )
+                            tmp_txt.replace(channel_dir / f"{vid}.txt")
+                        except Exception as exc:
+                            entry = {**base, "classification": "incluir", "status": "erro_recuperavel",
+                                     "reason": f"gravar transcrição: {type(exc).__name__}", "txt": None, "cues": 0}
+                        else:
+                            entry = {**base, "classification": "incluir", "status": "transcrito",
+                                     "reason": None, "txt": txt_rel, "cues": len(cues)}
+                            transcribed += 1
                     else:
                         errs = bres.get("errors") or []
-                        missing = errs and all(("não encontrado" in e or "sem cues" in e) for e in errs)
+                        # sem_transcricao só com evidência da fonte (painel abriu, zero cues, sem erro);
+                        # qualquer falha operacional é recuperável, nunca terminal.
                         entry = {**base, "classification": "incluir",
-                                 "status": "sem_transcricao" if missing or not errs else "erro_recuperavel",
+                                 "status": "sem_transcricao" if not errs else "erro_recuperavel",
                                  "reason": "; ".join(errs) or "painel de transcrição sem cues", "txt": None, "cues": 0}
             entries.append(entry)
             totals[entry["status"]] += 1

@@ -228,7 +228,7 @@ def _transcript_metadata(vid):
 def _transcript_browser(vid, frames_dir):
     if vid == V1:
         return {"cues": [{"start_sec": 0.0, "text": "oi"}, {"start_sec": 65.0, "text": "venda"}], "errors": []}
-    return {"cues": [], "errors": ["botão de transcrição não encontrado"]}
+    return {"cues": [], "errors": []}  # painel abriu, zero cues: evidência de ausência de faixa
 
 
 class TestTranscriptBatch(unittest.TestCase):
@@ -280,6 +280,72 @@ class TestTranscriptBatch(unittest.TestCase):
             self.assertEqual(statuses2[V1], "exists_resumed")
             self.assertEqual(statuses2[V3], "sem_transcricao")
             self.assertEqual(statuses2[V2], "excluido")
+
+
+    def test_resume_retranscribes_when_txt_missing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            kwargs = dict(
+                fetch_channel_html=lambda url: _transcript_html(),
+                fetch_metadata=_transcript_metadata, now=NOW,
+            )
+            run_transcript_batch(["@canalteste"], out, days=90, max_transcripts_per_channel=3,
+                                 run_browser_captions=_transcript_browser, **kwargs)
+            (out / "canalteste" / f"{V1}.txt").unlink()
+            calls = []
+            def counting_browser(vid, frames_dir):
+                calls.append(vid)
+                return _transcript_browser(vid, frames_dir)
+            resumed = run_transcript_batch(
+                ["@canalteste"], out, days=90, max_transcripts_per_channel=3,
+                run_browser_captions=counting_browser, **kwargs,
+            )
+            statuses = {v["video_id"]: v["status"] for v in resumed["channels"][0]["videos"]}
+            self.assertEqual(statuses[V1], "transcrito")  # não exists_resumed sem .txt íntegro
+            self.assertIn(V1, calls)
+            self.assertTrue((out / "canalteste" / f"{V1}.txt").is_file())
+            # Janela atual menor exclui mesmo com checkpoint anterior transcrito.
+            calls.clear()
+            shrunk = run_transcript_batch(
+                ["@canalteste"], out, days=1, max_transcripts_per_channel=3,
+                run_browser_captions=counting_browser, **kwargs,
+            )
+            statuses3 = {v["video_id"]: v["status"] for v in shrunk["channels"][0]["videos"]}
+            self.assertEqual(statuses3[V1], "excluido")
+            self.assertEqual(calls, [])
+
+    def test_operational_failure_is_recoverable_not_sem_transcricao(self):
+        def node_missing_browser(vid, frames_dir):
+            return {"cues": [], "errors": ["Node.js não encontrado para o coletor de navegador"]}
+        with tempfile.TemporaryDirectory() as tmp:
+            receipt = run_transcript_batch(
+                ["@canalteste"], Path(tmp) / "out", days=90, max_transcripts_per_channel=3,
+                fetch_channel_html=lambda url: _transcript_html(),
+                fetch_metadata=_transcript_metadata,
+                run_browser_captions=node_missing_browser, now=NOW,
+            )
+            statuses = {v["video_id"]: v["status"] for v in receipt["channels"][0]["videos"]}
+            self.assertEqual(statuses[V1], "erro_recuperavel")
+            self.assertEqual(statuses[V3], "erro_recuperavel")
+
+    def test_malformed_cue_filtered_and_batch_continues(self):
+        def malformed_browser(vid, frames_dir):
+            if vid == V1:
+                return {"cues": [{"start_sec": 0.0, "text": "ok"}, {"start_sec": 5.0}], "errors": []}
+            return _transcript_browser(vid, frames_dir)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            receipt = run_transcript_batch(
+                ["@canalteste"], out, days=90, max_transcripts_per_channel=3,
+                fetch_channel_html=lambda url: _transcript_html(),
+                fetch_metadata=_transcript_metadata,
+                run_browser_captions=malformed_browser, now=NOW,
+            )
+            by_id = {v["video_id"]: v for v in receipt["channels"][0]["videos"]}
+            self.assertEqual(by_id[V1]["status"], "transcrito")
+            self.assertEqual(by_id[V1]["cues"], 1)
+            self.assertEqual(by_id[V3]["status"], "sem_transcricao")  # vídeo seguinte processado
+            self.assertFalse((out / "canalteste" / f"{V1}.txt.tmp").exists())
 
 
 if __name__ == "__main__":
