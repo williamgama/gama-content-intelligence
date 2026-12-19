@@ -215,7 +215,7 @@ try {
       return parts.sort((a, b) => b.length - a.length)[0] || '';
     }) : rows.map(() => '');
     const cues = ${captionsOnly} ? stamps.map((s, i) => ({ start_sec: toSec(s), text: texts[i] || '' })).filter((c) => c.start_sec !== null && c.text) : [];
-    return { rows: rows.length, first: secs.slice(0, 5), last: secs.slice(-3), missing: stamps.filter((x) => !x).length, cues };
+    return { rows: rows.length, first: secs.slice(0, 5), last: secs.slice(-3), missing: stamps.filter((x) => !x).length, cues, panelOpen: !!document.querySelector('ytd-transcript-renderer, #transcript, ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-searchable-transcript"]') };
   })()`);
   if (transcript) {
     result.transcript_rows = transcript.rows;
@@ -223,7 +223,7 @@ try {
     result.cue_last_sec = transcript.last;
     result.cue_missing_timestamps = transcript.missing;
     if (captionsOnly && transcript.cues?.length) result.cues = transcript.cues;
-    if (captionsOnly && clicked && transcript.rows === 0) result.transcript_absent_confirmed = true;
+    if (captionsOnly && clicked && transcript.rows === 0 && transcript.panelOpen) result.transcript_absent_confirmed = true;
   }
 
   if (!captionsOnly) {

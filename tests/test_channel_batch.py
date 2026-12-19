@@ -505,5 +505,43 @@ class TestTranscriptBatch(unittest.TestCase):
             self.assertEqual((out / "canalteste" / f"{V1}.txt").read_text(encoding="utf-8"), "[00:00] ok\n")
 
 
+    def test_unconfirmed_absent_flag_false_is_recoverable(self):
+        def unconfirmed_browser(vid, frames_dir):
+            # Painel pode ter sido clicado sem abrir: rows=0 sem confirmação explícita.
+            return {"cues": [], "errors": [], "transcript_rows": 0, "transcript_absent_confirmed": False}
+        with tempfile.TemporaryDirectory() as tmp:
+            receipt = run_transcript_batch(
+                ["@canalteste"], Path(tmp) / "out", days=90, max_transcripts_per_channel=3,
+                fetch_channel_html=lambda url: _transcript_html(),
+                fetch_metadata=_transcript_metadata,
+                run_browser_captions=unconfirmed_browser, now=NOW,
+            )
+            statuses = {v["video_id"]: v["status"] for v in receipt["channels"][0]["videos"]}
+            self.assertEqual(statuses[V1], "erro_recuperavel")
+            self.assertEqual(statuses[V3], "erro_recuperavel")
+
+    def test_huge_int_timestamp_filtered_batch_continues(self):
+        def huge_browser(vid, frames_dir):
+            if vid == V1:
+                return {"cues": [
+                    {"start_sec": 10**400, "text": "fora de alcance"},
+                    {"start_sec": 0.0, "text": "ok"},
+                ], "errors": []}
+            return _transcript_browser(vid, frames_dir)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            receipt = run_transcript_batch(
+                ["@canalteste"], out, days=90, max_transcripts_per_channel=3,
+                fetch_channel_html=lambda url: _transcript_html(),
+                fetch_metadata=_transcript_metadata,
+                run_browser_captions=huge_browser, now=NOW,
+            )
+            by_id = {v["video_id"]: v for v in receipt["channels"][0]["videos"]}
+            self.assertEqual(by_id[V1]["status"], "transcrito")
+            self.assertEqual(by_id[V1]["cues"], 1)
+            self.assertEqual(by_id[V3]["status"], "sem_transcricao")  # lote continua após V1
+            self.assertEqual((out / "canalteste" / f"{V1}.txt").read_text(encoding="utf-8"), "[00:00] ok\n")
+
+
 if __name__ == "__main__":
     unittest.main()

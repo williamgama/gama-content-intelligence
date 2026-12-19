@@ -627,6 +627,15 @@ def _sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _valid_start(value) -> bool:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value) and 0 <= value <= 360000
+    except (OverflowError, ValueError, TypeError):
+        return False
+
+
 def _format_ts(seconds: float) -> str:
     total = int(seconds)
     hours, rem = divmod(total, 3600)
@@ -830,9 +839,7 @@ def run_transcript_batch(
                     cues = [
                         c for c in raw_cues
                         if isinstance(c, dict)
-                        and isinstance(c.get("start_sec"), (int, float))
-                        and not isinstance(c.get("start_sec"), bool)
-                        and math.isfinite(c["start_sec"])
+                        and _valid_start(c.get("start_sec"))
                         and str(c.get("text") or "").strip()
                     ]
                     if cues:
