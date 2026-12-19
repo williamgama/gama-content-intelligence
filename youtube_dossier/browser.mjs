@@ -20,6 +20,7 @@ const result = {
   cue_first_sec: [],
   cue_last_sec: [],
   cue_missing_timestamps: null,
+  transcript_absent_confirmed: false,
   cues: [],
   screenshots: [],
   errors,
@@ -222,6 +223,7 @@ try {
     result.cue_last_sec = transcript.last;
     result.cue_missing_timestamps = transcript.missing;
     if (captionsOnly && transcript.cues?.length) result.cues = transcript.cues;
+    if (captionsOnly && clicked && transcript.rows === 0) result.transcript_absent_confirmed = true;
   }
 
   if (!captionsOnly) {

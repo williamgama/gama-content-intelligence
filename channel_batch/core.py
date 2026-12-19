@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import unicodedata
 from collections import Counter
@@ -726,7 +727,7 @@ def run_transcript_batch(
             if prev and not force and prev.get("status") in terminal:
                 # Retomada só vale com a janela atual e, para transcrito, com o .txt íntegro.
                 prev_published = parse_iso_datetime(prev.get("published_at"))
-                if prev_published is None or not (window_start <= prev_published <= current):
+                if prev_published is not None and not (window_start <= prev_published <= current):
                     entry = {"video_id": vid, "source_url": candidate.get("source_url"),
                              "title": prev.get("title") or candidate.get("title"),
                              "published_at": prev.get("published_at"), "classification": "excluir",
@@ -739,20 +740,17 @@ def run_transcript_batch(
                     # Não sobrescrever o checkpoint: a classificação anterior pode voltar
                     # a valer quando a janela for ampliada de novo (90 -> 1 -> 90 dias).
                     continue
-                resume_ok = True
+                resume_ok = prev_published is not None
                 if prev.get("status") == "transcrito":
                     txt_path = channel_dir / f"{vid}.txt"
-                    resume_ok = txt_path.is_file() and txt_path.stat().st_size > 0
+                    resume_ok = resume_ok and txt_path.is_file() and txt_path.stat().st_size > 0
                     if resume_ok and prev.get("sha256"):
                         try:
                             resume_ok = _sha256_file(txt_path) == prev["sha256"]
                         except Exception:
                             resume_ok = False
-                    elif resume_ok and isinstance(prev.get("cues"), int):
-                        try:
-                            resume_ok = len([l for l in txt_path.read_text(encoding="utf-8").splitlines() if l.strip()]) == prev["cues"]
-                        except Exception:
-                            resume_ok = False
+                    elif resume_ok:
+                        resume_ok = False  # checkpoint legado sem hash: reprocessa uma vez e grava o digest
                 window_excluded_prev = prev.get("status") == "excluido" and "janela" in (prev.get("reason") or "")
                 if resume_ok and not window_excluded_prev:
                     status = "exists_resumed" if prev.get("status") == "transcrito" else prev.get("status")
@@ -833,13 +831,15 @@ def run_transcript_batch(
                         c for c in raw_cues
                         if isinstance(c, dict)
                         and isinstance(c.get("start_sec"), (int, float))
+                        and not isinstance(c.get("start_sec"), bool)
+                        and math.isfinite(c["start_sec"])
                         and str(c.get("text") or "").strip()
                     ]
                     if cues:
                         txt_rel = f"{slug}/{vid}.txt"
-                        content = "\n".join(f"[{_format_ts(c['start_sec'])}] {c['text']}" for c in cues) + "\n"
-                        digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
                         try:
+                            content = "\n".join(f"[{_format_ts(c['start_sec'])}] {c['text']}" for c in cues) + "\n"
+                            digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
                             tmp_txt = channel_dir / f"{vid}.txt.tmp"
                             tmp_txt.write_text(content, encoding="utf-8")
                             tmp_txt.replace(channel_dir / f"{vid}.txt")
@@ -857,7 +857,7 @@ def run_transcript_batch(
                         # sem_transcricao só com evidência explícita da fonte (painel abriu
                         # sem erros, transcript_rows==0 e nenhum cue bruto); todo o resto
                         # (falha operacional, painel inconclusivo, cues inválidos) é recuperável.
-                        explicit_absent = not errs and not cues_invalid and not raw_cues and bres.get("transcript_rows") == 0
+                        explicit_absent = not errs and not cues_invalid and not raw_cues and bres.get("transcript_absent_confirmed") is True
                         if cues_invalid:
                             reason = "cues inválidos: formato inesperado (não-lista)"
                         elif errs:

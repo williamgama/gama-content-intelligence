@@ -228,7 +228,7 @@ def _transcript_metadata(vid):
 def _transcript_browser(vid, frames_dir):
     if vid == V1:
         return {"cues": [{"start_sec": 0.0, "text": "oi"}, {"start_sec": 65.0, "text": "venda"}], "errors": []}
-    return {"cues": [], "errors": [], "transcript_rows": 0}  # painel abriu, zero cues: evidência de ausência
+    return {"cues": [], "errors": [], "transcript_rows": 0, "transcript_absent_confirmed": True}
 
 
 class TestTranscriptBatch(unittest.TestCase):
@@ -420,6 +420,89 @@ class TestTranscriptBatch(unittest.TestCase):
             self.assertIn("nenhum item válido", by_id[V1]["reason"])
             self.assertEqual(by_id[V3]["status"], "erro_recuperavel")  # lote continuou após V1
             self.assertIn("formato inesperado", by_id[V3]["reason"])
+
+
+    def test_legacy_checkpoint_without_hash_reprocesses_and_records_digest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            kwargs = dict(fetch_channel_html=lambda url: _transcript_html(),
+                          fetch_metadata=_transcript_metadata, now=NOW)
+            run_transcript_batch(["@canalteste"], out, days=90, max_transcripts_per_channel=3,
+                                 run_browser_captions=_transcript_browser, **kwargs)
+            progress = json.loads((out / "progress.json").read_text(encoding="utf-8"))
+            entry = progress["channels"]["canalteste"]["videos"][V1]
+            self.assertTrue(entry.get("sha256"))
+            del entry["sha256"]  # checkpoint legado sem digest verificável
+            (out / "progress.json").write_text(json.dumps(progress), encoding="utf-8")
+            txt = out / "canalteste" / f"{V1}.txt"
+            txt.write_text(txt.read_text(encoding="utf-8").replace("oi", "xx"), encoding="utf-8")
+            calls = []
+            def counting_browser(vid, frames_dir):
+                calls.append(vid)
+                return _transcript_browser(vid, frames_dir)
+            rerun = run_transcript_batch(["@canalteste"], out, days=90, max_transcripts_per_channel=3,
+                                         run_browser_captions=counting_browser, **kwargs)
+            statuses = {v["video_id"]: v["status"] for v in rerun["channels"][0]["videos"]}
+            self.assertEqual(statuses[V1], "transcrito")  # reprocessa uma vez, não aceita legado
+            self.assertIn(V1, calls)
+            self.assertIn("oi", txt.read_text(encoding="utf-8"))
+            entry2 = json.loads((out / "progress.json").read_text(encoding="utf-8"))["channels"]["canalteste"]["videos"][V1]
+            self.assertTrue(entry2.get("sha256"))
+
+    def test_unknown_date_exclusion_reevaluated_on_window_expansion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            meta_calls = []
+            def counting_metadata(vid):
+                meta_calls.append(vid)
+                return _transcript_metadata(vid)
+            kwargs = dict(fetch_channel_html=lambda url: _transcript_html(),
+                          fetch_metadata=counting_metadata, now=NOW, run_browser_captions=_transcript_browser)
+            first = run_transcript_batch(["@canalteste"], out, days=1, max_transcripts_per_channel=3, **kwargs)
+            first_by_id = {v["video_id"]: v for v in first["channels"][0]["videos"]}
+            self.assertEqual(first_by_id[V2]["status"], "excluido")  # idade relativa, sem data exata
+            meta_calls.clear()
+            second = run_transcript_batch(["@canalteste"], out, days=90, max_transcripts_per_channel=3, **kwargs)
+            second_by_id = {v["video_id"]: v for v in second["channels"][0]["videos"]}
+            self.assertIn(V2, meta_calls)  # reavaliado na janela atual, não reusado
+            self.assertIn("sem aplicação comercial", second_by_id[V2]["reason"])
+
+    def test_rows_zero_without_absent_flag_is_recoverable(self):
+        def unconfirmed_browser(vid, frames_dir):
+            return {"cues": [], "errors": [], "transcript_rows": 0}
+        with tempfile.TemporaryDirectory() as tmp:
+            receipt = run_transcript_batch(
+                ["@canalteste"], Path(tmp) / "out", days=90, max_transcripts_per_channel=3,
+                fetch_channel_html=lambda url: _transcript_html(),
+                fetch_metadata=_transcript_metadata,
+                run_browser_captions=unconfirmed_browser, now=NOW,
+            )
+            statuses = {v["video_id"]: v["status"] for v in receipt["channels"][0]["videos"]}
+            self.assertEqual(statuses[V1], "erro_recuperavel")
+            self.assertEqual(statuses[V3], "erro_recuperavel")
+
+    def test_nan_inf_cues_filtered_batch_continues(self):
+        def nan_browser(vid, frames_dir):
+            if vid == V1:
+                return {"cues": [
+                    {"start_sec": float("nan"), "text": "bad"},
+                    {"start_sec": float("inf"), "text": "bad2"},
+                    {"start_sec": 0.0, "text": "ok"},
+                ], "errors": []}
+            return _transcript_browser(vid, frames_dir)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            receipt = run_transcript_batch(
+                ["@canalteste"], out, days=90, max_transcripts_per_channel=3,
+                fetch_channel_html=lambda url: _transcript_html(),
+                fetch_metadata=_transcript_metadata,
+                run_browser_captions=nan_browser, now=NOW,
+            )
+            by_id = {v["video_id"]: v for v in receipt["channels"][0]["videos"]}
+            self.assertEqual(by_id[V1]["status"], "transcrito")
+            self.assertEqual(by_id[V1]["cues"], 1)
+            self.assertEqual(by_id[V3]["status"], "sem_transcricao")  # canal/lote continua
+            self.assertEqual((out / "canalteste" / f"{V1}.txt").read_text(encoding="utf-8"), "[00:00] ok\n")
 
 
 if __name__ == "__main__":
