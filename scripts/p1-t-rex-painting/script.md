@@ -1,7 +1,7 @@
 # P1 — “The Painting That Got the T. rex Wrong”
 
 **Roteiro v1 em inglês · narração estimada de 15–20 min · estado: texto para teste de voz, sem produção.**
-Duração estimada por contagem de palavras da narração (2031 palavras faladas — tokens com letra/dígito, sem tags/separadores; grade a 130 ppm somando 15:35 por arredondamento por cena, contínuo 15:37; gravação real pode variar ±15%).
+Duração estimada por contagem de palavras da narração (2038 palavras faladas — tokens com letra/dígito, sem tags/separadores; grade a 130 ppm somando 15:40 por arredondamento por cena, contínuo 15:41; gravação real pode variar ±15%).
 Tags: **[FACT]** = afirmação com fonte primária citada · **[INFERENCE]** = interpretação dos autores/fonte, não observação direta · **[RECONSTRUCTION]** = cena/imagem artística, não evidência.
 
 ## Fontes primárias citadas no roteiro
@@ -103,16 +103,16 @@ Tags: **[FACT]** = afirmação com fonte primária citada · **[INFERENCE]** = i
 **INFOGRAFIA:** legenda de incerteza em 3 níveis sobre a imagem.
 **B-ROLL:** nenhum; respiro visual na pintura.
 
-## S11 — Payoff: the corrected picture (13:20–14:35)
+## S11 — Payoff: the corrected picture (13:20–14:40)
 
-**VOICEOVER (161 words)**
-[RECONSTRUCTION] Here is the corrected picture. [FACT] A duck-billed herbivore of the Hell Creek floodplain, an adult skull preserved in articulation, with an embedded tooth driven through the left nasal into the nostril and twenty-three possible tooth marks across the skull. [INFERENCE] That tooth is attributed to a tyrannosaurid. [INFERENCE] The most supported reading: a bite read as frontal — at, near, or after death, with any “before” meaning only shortly before within that near window — more consistent with predation — control of a struggling animal or a killing blow — followed by feeding, while scavenging remains formally open. [FACT] That reading comes from measurements, CT scans and comparisons published in *PeerJ* in 2026, not from the painting. [INFERENCE] The painting's job was never to prove the behavior. Its job is to separate anatomical evidence — where the tooth entered, how the marks orient, the absence of healing — from behavioral interpretation, which remains argued rather than proven. [RECONSTRUCTION] Compare it, finally, with the image you walked in with. Same animals. Better questions.
+**VOICEOVER (168 words)**
+[RECONSTRUCTION] Here is the corrected picture. [FACT] A duck-billed herbivore of the Hell Creek floodplain, an adult skull preserved in articulation, with an embedded tooth driven through the left nasal into the nostril and twenty-three possible tooth marks across the skull. [INFERENCE] That tooth is attributed to a tyrannosaurid. [INFERENCE] The bite window is at, near, or after death — with any “before” meaning only shortly before, inside that near window. [INFERENCE] Separately, predation is the most supported reading of that window — control of a struggling animal or a killing blow, possibly followed by feeding — while scavenging and consumption of the carcass remain formally open. [FACT] That reading comes from measurements, CT scans and comparisons published in *PeerJ* in 2026, not from the painting. [INFERENCE] The painting's job was never to prove the behavior. Its job is to separate anatomical evidence — where the tooth entered, how the marks orient, the absence of healing — from behavioral interpretation, which remains argued rather than proven. [RECONSTRUCTION] Compare it, finally, with the image you walked in with. Same animals. Better questions.
 
 **VISUAL:** pintura final completa em tela cheia, com moldura de fontes na base do frame.
 **INFOGRAFIA:** resumo de 3 bullets (dente/fósseis inferidos) em placa final.
 **B-ROLL:** rio Hell Creek atual como ponte para o presente (opcional; licenciar).
 
-## S12 — Close: paint the next question (14:35–15:35)
+## S12 — Close: paint the next question (14:40–15:40)
 
 **VOICEOVER (132 words)**
 Every reconstruction is a draft with better evidence. [INFERENCE] The next fossil could heal this story or break it — a healed bite on a living animal, a different tooth in a different bone, a trackway that changes how these animals moved through the floodplain. [RECONSTRUCTION] Until then, our painting stays on the wall with its labels on: fact where the bone speaks, inference where the authors argue, art where the record goes silent. [INFERENCE] And if you leave remembering one thing, let it be this: the most dramatic detail in this entire episode is a broken tooth tip about twenty-two millimetres long, and the honesty to say what it cannot prove. [FACT] Sources are on screen now — the paper, the museum specimen, and the century of pictures that got us here. Paint the next question carefully.
@@ -148,7 +148,7 @@ Nenhum asset foi baixado, licenciado ou produzido nesta etapa; A6–A9 são cand
 
 ## Notas de produção (sem executar)
 
-- Duração-alvo: narração corrida de S1–S12 = 2031 palavras faladas (tokens com letra/dígito, sem tags/separadores) ⇒ 15:37 contínuas a 130 ppm (grade arredondada: 15:35); gravação real manda no corte final.
+- Duração-alvo: narração corrida de S1–S12 = 2038 palavras faladas (tokens com letra/dígito, sem tags/separadores) ⇒ 15:41 contínuas a 130 ppm (grade arredondada: 15:40); gravação real manda no corte final.
 - Pinturas devem nascer já com áreas incertas propositalmente menos acabadas (S10) — não “corrigir” em montagem.
 - Toda imagem sintética/pintada de animal deve carregar selo de reconstrução quando aparecer como cena factual (S1/S11).
 - Fontes primárias dos pontos factuais: PeerJ 2026 (MOR 1627), Osborn 1905 (AMNH/Zenodo), AMNH Digital Collections (Knight), Fastovsky & Bercovici 2016 (Hell Creek). Alegações fora dessas fontes foram marcadas como inferência/reconstrução ou omitidas.
