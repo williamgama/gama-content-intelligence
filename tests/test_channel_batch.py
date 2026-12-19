@@ -543,5 +543,22 @@ class TestTranscriptBatch(unittest.TestCase):
             self.assertEqual((out / "canalteste" / f"{V1}.txt").read_text(encoding="utf-8"), "[00:00] ok\n")
 
 
+    def test_hidden_panel_zero_rows_is_recoverable(self):
+        def hidden_panel_browser(vid, frames_dir):
+            # Painel montado mas oculto/não aberto: produtor não confirma ausência.
+            return {"cues": [], "errors": [], "transcript_rows": 0,
+                    "transcript_absent_confirmed": False, "panelOpen": False}
+        with tempfile.TemporaryDirectory() as tmp:
+            receipt = run_transcript_batch(
+                ["@canalteste"], Path(tmp) / "out", days=90, max_transcripts_per_channel=3,
+                fetch_channel_html=lambda url: _transcript_html(),
+                fetch_metadata=_transcript_metadata,
+                run_browser_captions=hidden_panel_browser, now=NOW,
+            )
+            statuses = {v["video_id"]: v["status"] for v in receipt["channels"][0]["videos"]}
+            self.assertEqual(statuses[V1], "erro_recuperavel")
+            self.assertEqual(statuses[V3], "erro_recuperavel")
+
+
 if __name__ == "__main__":
     unittest.main()

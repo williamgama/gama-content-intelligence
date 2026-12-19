@@ -215,7 +215,11 @@ try {
       return parts.sort((a, b) => b.length - a.length)[0] || '';
     }) : rows.map(() => '');
     const cues = ${captionsOnly} ? stamps.map((s, i) => ({ start_sec: toSec(s), text: texts[i] || '' })).filter((c) => c.start_sec !== null && c.text) : [];
-    return { rows: rows.length, first: secs.slice(0, 5), last: secs.slice(-3), missing: stamps.filter((x) => !x).length, cues, panelOpen: !!document.querySelector('ytd-transcript-renderer, #transcript, ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-searchable-transcript"]') };
+    const panel = document.querySelector('ytd-transcript-renderer, #transcript, ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-searchable-transcript"]');
+    const panelStyle = panel ? getComputedStyle(panel) : null;
+    const panelVisible = !!panel && panel.getClientRects().length > 0 && panelStyle.visibility !== 'hidden' && panelStyle.display !== 'none';
+    const panelLoading = panel ? !!panel.querySelector('tp-yt-paper-spinner-lite, [aria-busy="true"]') : true;
+    return { rows: rows.length, first: secs.slice(0, 5), last: secs.slice(-3), missing: stamps.filter((x) => !x).length, cues, panelOpen: panelVisible && !panelLoading };
   })()`);
   if (transcript) {
     result.transcript_rows = transcript.rows;
