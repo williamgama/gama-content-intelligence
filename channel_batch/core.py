@@ -10,6 +10,7 @@ em ``progress.json``; dossiês existentes são retomados sem reprocessar
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import unicodedata
@@ -621,6 +622,10 @@ def _error_kind(exc: Exception) -> str:
     return "erro_definitivo"
 
 
+def _sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def _format_ts(seconds: float) -> str:
     total = int(seconds)
     hours, rem = divmod(total, 3600)
@@ -731,21 +736,25 @@ def run_transcript_batch(
                     entries.append(entry)
                     examined += 1
                     totals["excluido"] += 1
-                    prog_ch["videos"][vid] = {"status": "excluido", "classification": "excluir",
-                                              "reason": entry["reason"], "title": entry["title"],
-                                              "published_at": entry["published_at"]}
-                    save_progress()
+                    # Não sobrescrever o checkpoint: a classificação anterior pode voltar
+                    # a valer quando a janela for ampliada de novo (90 -> 1 -> 90 dias).
                     continue
                 resume_ok = True
                 if prev.get("status") == "transcrito":
                     txt_path = channel_dir / f"{vid}.txt"
                     resume_ok = txt_path.is_file() and txt_path.stat().st_size > 0
-                    if resume_ok and isinstance(prev.get("cues"), int):
+                    if resume_ok and prev.get("sha256"):
+                        try:
+                            resume_ok = _sha256_file(txt_path) == prev["sha256"]
+                        except Exception:
+                            resume_ok = False
+                    elif resume_ok and isinstance(prev.get("cues"), int):
                         try:
                             resume_ok = len([l for l in txt_path.read_text(encoding="utf-8").splitlines() if l.strip()]) == prev["cues"]
                         except Exception:
                             resume_ok = False
-                if resume_ok:
+                window_excluded_prev = prev.get("status") == "excluido" and "janela" in (prev.get("reason") or "")
+                if resume_ok and not window_excluded_prev:
                     status = "exists_resumed" if prev.get("status") == "transcrito" else prev.get("status")
                     entries.append({
                         "video_id": vid, "source_url": candidate.get("source_url"),
@@ -753,7 +762,7 @@ def run_transcript_batch(
                         "published_at": prev.get("published_at"),
                         "classification": prev.get("classification"),
                         "status": status, "reason": prev.get("reason"),
-                        "txt": prev.get("txt"), "cues": prev.get("cues"),
+                        "txt": prev.get("txt"), "cues": prev.get("cues"), "sha256": prev.get("sha256"),
                     })
                     examined += 1
                     if prev.get("status") == "transcrito":
@@ -814,7 +823,12 @@ def run_transcript_batch(
                         bres = run_browser_captions(vid, channel_dir / "frames") or {}
                     except Exception as exc:
                         bres = {"errors": [f"coletor de navegador: {type(exc).__name__}"], "cues": []}
-                    raw_cues = bres.get("cues") or []
+                    if not isinstance(bres, dict):
+                        bres = {"errors": ["coletor retornou resultado inválido (não-dict)"], "cues": []}
+                    raw_cues = bres.get("cues")
+                    cues_invalid = not isinstance(raw_cues, list)
+                    if cues_invalid:
+                        raw_cues = []
                     cues = [
                         c for c in raw_cues
                         if isinstance(c, dict)
@@ -823,33 +837,45 @@ def run_transcript_batch(
                     ]
                     if cues:
                         txt_rel = f"{slug}/{vid}.txt"
+                        content = "\n".join(f"[{_format_ts(c['start_sec'])}] {c['text']}" for c in cues) + "\n"
+                        digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
                         try:
                             tmp_txt = channel_dir / f"{vid}.txt.tmp"
-                            tmp_txt.write_text(
-                                "\n".join(f"[{_format_ts(c['start_sec'])}] {c['text']}" for c in cues) + "\n",
-                                encoding="utf-8",
-                            )
+                            tmp_txt.write_text(content, encoding="utf-8")
                             tmp_txt.replace(channel_dir / f"{vid}.txt")
                         except Exception as exc:
                             entry = {**base, "classification": "incluir", "status": "erro_recuperavel",
                                      "reason": f"gravar transcrição: {type(exc).__name__}", "txt": None, "cues": 0}
                         else:
                             entry = {**base, "classification": "incluir", "status": "transcrito",
-                                     "reason": None, "txt": txt_rel, "cues": len(cues)}
+                                     "reason": None, "txt": txt_rel, "cues": len(cues), "sha256": digest}
                             transcribed += 1
                     else:
                         errs = bres.get("errors") or []
-                        # sem_transcricao só com evidência da fonte (painel abriu, zero cues, sem erro);
-                        # qualquer falha operacional é recuperável, nunca terminal.
+                        if not isinstance(errs, list):
+                            errs = [str(errs)]
+                        # sem_transcricao só com evidência explícita da fonte (painel abriu
+                        # sem erros, transcript_rows==0 e nenhum cue bruto); todo o resto
+                        # (falha operacional, painel inconclusivo, cues inválidos) é recuperável.
+                        explicit_absent = not errs and not cues_invalid and not raw_cues and bres.get("transcript_rows") == 0
+                        if cues_invalid:
+                            reason = "cues inválidos: formato inesperado (não-lista)"
+                        elif errs:
+                            reason = "; ".join(str(e) for e in errs)
+                        elif raw_cues:
+                            reason = "cues inválidos: nenhum item válido"
+                        else:
+                            reason = "painel de transcrição sem cues"
                         entry = {**base, "classification": "incluir",
-                                 "status": "sem_transcricao" if not errs else "erro_recuperavel",
-                                 "reason": "; ".join(errs) or "painel de transcrição sem cues", "txt": None, "cues": 0}
+                                 "status": "sem_transcricao" if explicit_absent else "erro_recuperavel",
+                                 "reason": reason, "txt": None, "cues": 0}
             entries.append(entry)
             totals[entry["status"]] += 1
             prog_ch["videos"][vid] = {
                 "status": entry["status"], "classification": entry.get("classification"),
                 "reason": entry.get("reason"), "title": entry.get("title"),
                 "published_at": entry.get("published_at"), "txt": entry.get("txt"), "cues": entry.get("cues"),
+                "sha256": entry.get("sha256"),
             }
             save_progress()
 
