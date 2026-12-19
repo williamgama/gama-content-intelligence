@@ -6,10 +6,12 @@ from pathlib import Path
 
 from channel_batch import (
     build_summary,
+    classify_for_transcript,
     parse_channel_page,
     parse_relative_age_days,
     resolve_channel_page,
     run_batch,
+    run_transcript_batch,
 )
 
 NOW = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
@@ -195,6 +197,89 @@ class TestRunBatch(unittest.TestCase):
         self.assertEqual(video["signals"]["cta_sponsorship"]["cta_subscribe_term"], "inscreva-se")
         self.assertIn("sobreviver", video["signals"]["themes"]["terms"])
         self.assertEqual(video["signals"]["comments"]["text_signals"], "não obtido")
+
+
+def _transcript_html():
+    data = {"contents": [
+        _lockup(V2, "Carro elétrico pela metade do preço", "10K views", "3 days ago"),
+        _lockup(V1, "Como vender com IA no WhatsApp", "20K views", "2 days ago"),
+        _lockup(V3, "Agente de IA para vender para clientes", "30K views", "4 days ago"),
+    ]}
+    return "<script>var ytInitialData = " + json.dumps(data) + ";</script>"
+
+
+def _transcript_metadata(vid):
+    published = {
+        V1: (NOW - timedelta(days=2)).isoformat().replace("+00:00", "Z"),
+        V2: (NOW - timedelta(days=3)).isoformat().replace("+00:00", "Z"),
+        V3: (NOW - timedelta(days=4)).isoformat().replace("+00:00", "Z"),
+    }[vid]
+    base = {"published_at": published, "duration_sec": 900}
+    if vid == V1:
+        return {**base, "title": "Como vender com IA no WhatsApp",
+                "description": "agente de IA atende clientes no WhatsApp, agenda horários e vende online"}
+    if vid == V3:
+        return {**base, "title": "Agente de IA para vender para clientes",
+                "description": "automatiza vendas e atendimento para clientes com IA"}
+    return {**base, "title": "Carro elétrico pela metade do preço",
+            "description": "planilha financeira e redes sociais"}
+
+
+def _transcript_browser(vid, frames_dir):
+    if vid == V1:
+        return {"cues": [{"start_sec": 0.0, "text": "oi"}, {"start_sec": 65.0, "text": "venda"}], "errors": []}
+    return {"cues": [], "errors": ["botão de transcrição não encontrado"]}
+
+
+class TestTranscriptBatch(unittest.TestCase):
+    def test_classify_include_exclude_conditional(self):
+        self.assertEqual(classify_for_transcript(
+            "Como vender com IA no WhatsApp",
+            "agente de IA atende clientes e vende online")[0], "incluir")
+        self.assertEqual(classify_for_transcript(
+            "Carro elétrico pela metade do preço", "planilha financeira")[0], "excluir")
+        self.assertEqual(classify_for_transcript(
+            "Como ganhar dinheiro com IA", "aprenda novas formas de renda online")[0], "condicional")
+
+    def test_batch_writes_only_txt_and_resumes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            receipt = run_transcript_batch(
+                ["@canalteste"], out, days=90, max_transcripts_per_channel=3,
+                fetch_channel_html=lambda url: _transcript_html(),
+                fetch_metadata=_transcript_metadata,
+                run_browser_captions=_transcript_browser, now=NOW,
+            )
+            statuses = {v["video_id"]: v["status"] for v in receipt["channels"][0]["videos"]}
+            self.assertEqual(statuses[V2], "excluido")
+            self.assertEqual(statuses[V1], "transcrito")
+            self.assertEqual(statuses[V3], "sem_transcricao")
+            self.assertEqual(receipt["aggregate"]["transcrito"], 1)
+            self.assertEqual(receipt["aggregate"]["sem_transcricao"], 1)
+            txt = out / "canalteste" / f"{V1}.txt"
+            self.assertTrue(txt.is_file())
+            self.assertIn("[00:00] oi", txt.read_text(encoding="utf-8"))
+            self.assertIn("[01:05] venda", txt.read_text(encoding="utf-8"))
+            self.assertFalse((out / "canalteste" / "frames").exists())
+            written = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file())
+            self.assertEqual(written, ["canalteste/" + V1 + ".txt", "progress.json", "receipt.json"])
+
+            def exploding_metadata(vid):
+                raise AssertionError("retomada não deve rebuscar metadados de estados terminais")
+
+            def exploding_browser(vid, frames_dir):
+                raise AssertionError("retomada não deve retranscrever concluídos")
+
+            resumed = run_transcript_batch(
+                ["@canalteste"], out, days=90, max_transcripts_per_channel=3,
+                fetch_channel_html=lambda url: _transcript_html(),
+                fetch_metadata=exploding_metadata,
+                run_browser_captions=exploding_browser, now=NOW,
+            )
+            statuses2 = {v["video_id"]: v["status"] for v in resumed["channels"][0]["videos"]}
+            self.assertEqual(statuses2[V1], "exists_resumed")
+            self.assertEqual(statuses2[V3], "sem_transcricao")
+            self.assertEqual(statuses2[V2], "excluido")
 
 
 if __name__ == "__main__":

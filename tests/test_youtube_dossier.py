@@ -134,6 +134,16 @@ class TestCollectAndMerge(unittest.TestCase):
         self.assertEqual(len(dossier["transcript"]["excerpts"]), 1)
         self.assertLessEqual(len(dossier["transcript"]["excerpts"][0]["text"]), 160)
 
+    def test_cli_invalid_transcript_combos_fail_closed(self):
+        for argv in (
+            ["B4BRNscYn3Y", "--output-dir", "/tmp/gci019-x", "--transcript-source", "browser"],
+            ["B4BRNscYn3Y", "--output-dir", "/tmp/gci019-x", "--transcript-only", "--no-browser"],
+            ["B4BRNscYn3Y", "--output-dir", "/tmp/gci019-x", "--caption-language", "pt"],
+        ):
+            with self.subTest(argv=argv), self.assertRaises(SystemExit) as ctx:
+                cli_main(argv)
+            self.assertEqual(ctx.exception.code, 2)
+
     def test_cli_rejects_bad_id_without_network(self):
         self.assertEqual(cli_main(["https://example.invalid/nope", "--output-dir", "/tmp/gci012-test"]), 2)
 
