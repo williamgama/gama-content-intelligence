@@ -560,5 +560,25 @@ class TestTranscriptBatch(unittest.TestCase):
             self.assertEqual(statuses[V3], "erro_recuperavel")
 
 
+    def test_panel_self_aria_busy_is_recoverable_and_collector_checks_self(self):
+        # Produtor: o coletor deve olhar o aria-busy do próprio painel, não só descendentes.
+        source = (Path(__file__).resolve().parents[1] / "youtube_dossier" / "browser.mjs").read_text(encoding="utf-8")
+        self.assertIn("panel.getAttribute('aria-busy')", source)
+        # Consumidor: sem confirmação explícita, painel ocupado é erro_recuperavel (nunca terminal).
+        def busy_panel_browser(vid, frames_dir):
+            return {"cues": [], "errors": [], "transcript_rows": 0,
+                    "transcript_absent_confirmed": False, "panelOpen": False}
+        with tempfile.TemporaryDirectory() as tmp:
+            receipt = run_transcript_batch(
+                ["@canalteste"], Path(tmp) / "out", days=90, max_transcripts_per_channel=3,
+                fetch_channel_html=lambda url: _transcript_html(),
+                fetch_metadata=_transcript_metadata,
+                run_browser_captions=busy_panel_browser, now=NOW,
+            )
+            statuses = {v["video_id"]: v["status"] for v in receipt["channels"][0]["videos"]}
+            self.assertEqual(statuses[V1], "erro_recuperavel")
+            self.assertEqual(statuses[V3], "erro_recuperavel")
+
+
 if __name__ == "__main__":
     unittest.main()
