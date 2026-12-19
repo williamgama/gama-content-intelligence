@@ -8,12 +8,20 @@ metodologia), sem copiar codigo de terceiros. Contrato principal:
 - cohortes D7/D30/D90 com tolerancia declarada, focal fora da baseline;
 - mediana robusta + IQR + n; minimos own>=10 / peers>=20,>=5 canais,<=25%;
 - views/duracao-idade ("lifetime") separado de velocidade observada;
+- views_per_subscriber como criterio registrado (GCI-028/Notion): proxy
+  views/inscritos do snapshot focal, sem inferir a origem das views;
+  abaixo do piso nao classifica outlier mesmo com razao vs mediana alta;
+  denominador ausente/zero ou subconjunto com inscritos fora das travas
+  (tamanho/diversidade/concentracao) => classification=insufficient_data e a
+  razao vs mediana fica apenas como diagnostico separado
+  (median_ratio_diagnostic), nunca como classificacao combinada;
 - zero/ausente => null, nunca fallback numerico;
 - controles P40-60 e <=P25 quando ha coorte;
 - JSON com classification/confidence/reasons[].
 """
 from __future__ import annotations
 
+import math
 from datetime import datetime, timezone
 from statistics import median
 
@@ -241,21 +249,46 @@ def _public_snapshot(snap):
 def analyze_snapshots(raw_snapshots, focal_video_id, scope="own_channel",
                       target_age_days=7, tolerance_days=None,
                       dedupe_policy="keep_first",
-                      outlier_ratio_threshold=2.0, duration_ratio=2.0):
+                      outlier_ratio_threshold=2.0, duration_ratio=2.0,
+                      views_per_subscriber_floor=1.0,
+                      views_per_subscriber_discovery=10.0):
     if scope not in SCOPES:
         raise ValueError(f"scope invalido: {scope!r}")
     if target_age_days not in TARGET_AGES_DAYS:
         raise ValueError(f"target_age_days deve ser um de {TARGET_AGES_DAYS}: {target_age_days!r}")
+    def _finite_float(name, value):
+        if value is None or isinstance(value, bool):
+            raise ValueError(f"{name} deve ser numero finito")
+        try:
+            fval = float(value)
+        except (TypeError, ValueError):
+            raise ValueError(f"{name} deve ser numero finito") from None
+        if not math.isfinite(fval):
+            raise ValueError(f"{name} deve ser numero finito (NaN/infinito rejeitados)")
+        return fval
+
     if tolerance_days is None:
         tolerance_days = DEFAULT_TOLERANCES_DAYS[target_age_days]
+    tolerance_days = _finite_float("tolerance_days", tolerance_days)
     if tolerance_days < 0:
         raise ValueError("tolerance_days nao pode ser negativa")
     if not isinstance(focal_video_id, str) or not focal_video_id.strip():
         raise ValueError("focal_video_id obrigatorio")
-    if outlier_ratio_threshold is None or float(outlier_ratio_threshold) <= 0:
+    outlier_ratio_threshold = _finite_float(
+        "outlier_ratio_threshold", outlier_ratio_threshold)
+    if outlier_ratio_threshold <= 0:
         raise ValueError("outlier_ratio_threshold deve ser positivo")
-    if duration_ratio is None or float(duration_ratio) < 1:
+    duration_ratio = _finite_float("duration_ratio", duration_ratio)
+    if duration_ratio < 1:
         raise ValueError("duration_ratio deve ser >= 1")
+    views_per_subscriber_floor = _finite_float(
+        "views_per_subscriber_floor", views_per_subscriber_floor)
+    if views_per_subscriber_floor <= 0:
+        raise ValueError("views_per_subscriber_floor deve ser positivo")
+    views_per_subscriber_discovery = _finite_float(
+        "views_per_subscriber_discovery", views_per_subscriber_discovery)
+    if views_per_subscriber_discovery < views_per_subscriber_floor:
+        raise ValueError("views_per_subscriber_discovery deve ser >= o piso")
     focal_video_id = focal_video_id.strip()
 
     reasons = []
@@ -429,6 +462,96 @@ def analyze_snapshots(raw_snapshots, focal_video_id, scope="own_channel",
         reason("outlier_ratio_below_threshold",
                f"views_focal/mediana = {ratio:.4f} < {float(outlier_ratio_threshold):g} "
                f"(D{target_age_days}±{tolerance_days:g}d, n={n})")
+    # Diagnostico separado: resultado so pela razao vs mediana (nao e a
+    # classificacao pelo criterio combinado quando views/inscritos bloqueia).
+    median_ratio_diagnostic = classification if ratio is not None else None
+    # --- criterio registrado views_per_subscriber (GCI-028; base Notion) -------
+    vps_floor = float(views_per_subscriber_floor)
+    vps_discovery = float(views_per_subscriber_discovery)
+    vps_value = None
+    if (focal_snap is not None and focal_snap["views"] is not None
+            and focal_snap["subscribers"]):
+        vps_value = focal_snap["views"] / focal_snap["subscribers"]
+    subset_with_subs = [s for s in baseline if s["subscribers"]]
+    cohort_with_subs = len(subset_with_subs)
+    sub_channels = sorted({s["channel_id"] for s in subset_with_subs if s["channel_id"]})
+    sub_max_share = None
+    if subset_with_subs and sub_channels:
+        sub_counts = {}
+        for s in subset_with_subs:
+            sub_counts[s["channel_id"]] = sub_counts.get(s["channel_id"], 0) + 1
+        sub_max_share = max(sub_counts.values()) / cohort_with_subs
+    subset_locks_ok = bool(
+        cohort_with_subs >= required_n
+        and (scope == "own_channel"
+             or (len(sub_channels) >= 5 and sub_max_share is not None
+                 and sub_max_share <= 0.25)))
+    cohort_commensurable = bool(n and subset_locks_ok)
+    if vps_value is None:
+        vps_band = "unknown"
+    elif vps_value >= vps_discovery:
+        vps_band = "discovery_strong"
+    elif vps_value >= vps_floor:
+        vps_band = "breaking_out"
+    else:
+        vps_band = "within_subscriber_base"
+    # Recalculado apos as travas: so marca quando o piso efetivamente rebaixa.
+    vps_blocks_outlier = False
+    vps_blockers = []
+    if vps_value is None:
+        vps_blockers.append("missing_denominator")
+        reason("views_per_subscriber_not_computable",
+               "inscritos do focal ausentes/zero no snapshot; criterio nao registrado "
+               "(unknown), applied=false; razao vs mediana fica apenas como "
+               "diagnostico separado (median_ratio_diagnostic)")
+    else:
+        reason("views_per_subscriber_registered",
+               f"views/inscritos = {vps_value:.4f} (banda {vps_band}; "
+               f"piso {vps_floor:g}, descoberta {vps_discovery:g}; "
+               f"coorte com inscritos {cohort_with_subs}/{n})")
+        if vps_band == "discovery_strong":
+            reason("views_per_subscriber_discovery_strong",
+                   "views/inscritos acima do limiar de descoberta no snapshot; "
+                   "proxy registrado, sem inferencia sobre a origem das views")
+        if not cohort_commensurable and n:
+            vps_blockers.append("sparse_subscriber_subset")
+            reason("views_per_subscriber_cohort_sparse",
+                   f"subconjunto com inscritos {cohort_with_subs}/{n} em "
+                   f"{len(sub_channels)} canais (max_share={sub_max_share}) fora das "
+                   f"travas tamanho>={required_n}"
+                   + (", canais>=5, max_share<=0.25 (peers)" if scope == "peers" else "")
+                   + "; classificacao combinada bloqueada")
+    vps_blocks_outlier = bool(not vps_blockers and classification == "outlier"
+                              and vps_band == "within_subscriber_base")
+    vps_blocks_classification = bool(vps_blockers and ratio is not None)
+    if vps_blocks_classification:
+        classification, confidence = "insufficient_data", "low"
+        reason("views_per_subscriber_blocks_classification",
+               f"criterio combinado bloqueado ({', '.join(vps_blockers)}); "
+               "applied=false; resultado por mediana apenas em median_ratio_diagnostic")
+    elif vps_blocks_outlier:
+        classification = "not_outlier"
+        reason("views_per_subscriber_below_floor_blocks_outlier",
+               f"views/inscritos = {vps_value:.4f} < piso {vps_floor:g}: proxy abaixo "
+               "do piso registrado; razao vs mediana isolada nao classifica outlier")
+    views_per_subscriber_criterion = {
+        "value": vps_value,
+        "band": vps_band,
+        "floor": vps_floor,
+        "discovery_threshold": vps_discovery,
+        "registered": bool(vps_value is not None),
+        "applied": bool(classification != "insufficient_data"),
+        "blocks_outlier": vps_blocks_outlier,
+        "blocks_classification": vps_blocks_classification,
+        "cohort_with_subscribers_n": cohort_with_subs,
+        "cohort_subscribers_channels": len(sub_channels),
+        "cohort_subscribers_max_channel_share": sub_max_share,
+        "cohort_n": n,
+        "cohort_commensurable": cohort_commensurable,
+        "definition": "views do snapshot focal / subscribers do mesmo snapshot; "
+                      "proxy views/inscritos, sem inferir a origem das views "
+                      "nem taxa de conversao em inscritos",
+    }
     if classification != "insufficient_data":
         reason("confidence_capped_at_moderate",
                "sem replicacao independente nesta execucao; confianca nao sobe a high")
@@ -468,8 +591,7 @@ def analyze_snapshots(raw_snapshots, focal_video_id, scope="own_channel",
                 diagnostics["likes_per_1000_views"] = 1000.0 * focal_snap["likes"] / focal_snap["views"]
             if focal_snap["comments"] is not None:
                 diagnostics["comments_per_1000_views"] = 1000.0 * focal_snap["comments"] / focal_snap["views"]
-            if focal_snap["subscribers"]:
-                diagnostics["views_per_subscriber"] = focal_snap["views"] / focal_snap["subscribers"]
+            diagnostics["views_per_subscriber"] = vps_value
 
     return {
         "schema_version": SCHEMA_VERSION,
@@ -479,12 +601,17 @@ def analyze_snapshots(raw_snapshots, focal_video_id, scope="own_channel",
             "tolerance_days": tolerance_days, "dedupe_policy": dedupe_policy,
             "outlier_ratio_threshold": float(outlier_ratio_threshold),
             "duration_ratio": float(duration_ratio),
+            "views_per_subscriber_floor": vps_floor,
+            "views_per_subscriber_discovery": vps_discovery,
             "minimums": {"own_channel_n": 10, "peers_n": 20, "peers_channels": 5,
                          "peers_max_channel_share": 0.25},
         },
         "classification": classification,
         "confidence": confidence,
         "outlier_ratio": ratio,
+        "median_ratio_diagnostic": median_ratio_diagnostic,
+        "views_per_subscriber": vps_value,
+        "views_per_subscriber_criterion": views_per_subscriber_criterion,
         "reasons": reasons,
         "focal": {
             "channel_id": focal_channel,
