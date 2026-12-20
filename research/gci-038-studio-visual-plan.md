@@ -95,9 +95,26 @@ O Estúdio não automatiza a criação nem publica nada sozinho. Ele **organiza 
 - **O que ele recebe:** zero retrabalho de montar a publicação do zero.
 
 ### 4.10 Produto digital do canal (para não depender só de anúncios)
-- **O que faz:** apoia a venda de um produto simples por canal — primeiro um material baixável ligado ao episódio (ex.: atlas com mapa, linha do tempo e fontes), depois, se houver interesse medido, uma assinatura leve (caderno de campo/newsletter) ou uma ferramenta pequena (gerador de fichas de espécimes para colecionar).
-- **Como o William usa:** aprova a ideia, vê o sinal de interesse (cliques, pedidos) antes de produzir qualquer coisa grande e decide se vale continuar.
-- **O que ele recebe:** uma segunda receita possível, validada antes de investir horas.
+
+O William questionou a demanda do atlas e sugeriu um **livro de colorir em PDF do episódio**. Pesquisa de mercado feita em 19/12/2026 (somente sinais observáveis — preço listado, avaliações e sinais de venda; nenhum número de conversão inventado):
+
+| Produto do segmento | Preço observado | Sinal de demanda observado (19/12/2026) |
+|---|---|---|
+| Livros de colorir de dinossauros (Amazon, impressos) | **US$ 7,99–9,37** (ex.: 50 páginas realistas a US$ 7,99; 50 grandes a US$ 9,37) | Prateleira ativa com lançamentos novos em 2026 e séries de vários títulos — categoria viva, mas disputada no impresso |
+| Worksheets de professor com dinossauros (Teachers Pay Teachers) | **US$ 2,59** avulso; pacotes US$ 7,39–8,99 | Produto real com **56 avaliações (4,95/5)** e resenhas recentes (out/2026): comprador-professor existe e paga pouco por peça, mais em pacotes |
+| Pôsteres educativos imprimíveis (Etsy descarga digital) | **US$ 2,99–9,88_por conjunto** (conjuntos de 14–30 pôsteres em promoção) | Oferta abundante e barata — pôster/atlas solo é commodity de preço baixo |
+| Quiz interativo de dinossauros | Ferramentas de quiz para professores: **US$ 3–25/mês por professor** (planos públicos de plataforma) | Demanda é pela *ferramenta de assinatura em sala*, não por PDF de quiz avulso |
+
+**Aviso sobre "mercado total":** os relatórios comerciais de mercado de livros de colorir divergem por ordens de magnitude entre si (de ~US$ 215 milhões a mais de US$ 13 bilhões para 2025, conforme a consultoria). Este plano **não usa** esses tamanhos de mercado para decidir nada — só preço/demanda observáveis em anúncios reais.
+
+**Produto piloto atualizado (decisão a confirmar): "Colorir o episódio" em PDF.**
+- O que é: pacote baixável derivado dos assets do próprio episódio — cada cena-chave vira página de colorir (arte em traço a partir da pintura aprovada) com um fato curto e a fonte na mesma página. Custo marginal quase zero: nasce do material que a produção já cria.
+- O atlas **sai de produto principal e vira bônus de 1 página** dentro do pacote (mapa/linha do tempo), porque pôster/atlas solo compete no segmento mais barato e lotado acima.
+- Preço de teste proposto: **US$ 4,99–6,99** para o PDF digital — dentro da faixa observada de imprimíveis digitais, abaixo do livro impresso. É hipótese de teste, não previsão de receita.
+- **Validação antes de produzir em escala (funil do Notion):** anunciar o pacote na descrição/comentário fixado do EP-001 e medir cliques e pedidos ("quero o PDF") por um período definido; só produzir a coleção completa se o sinal aparecer. Sem sinal, o piloto morre barato.
+- **Worksheets de professor ficam para uma segunda frente**, e só se os comentários mostrarem demanda desse público: a evidência do Teachers Pay Teachers mostra comprador, mas exige alinhamento curricular (séries/standards) — custo de produção maior que o colorir.
+- **Quiz interativo** fica para a fase de micro-SaaS (Fase 7): a demanda paga está na ferramenta de assinatura para professores, não no download avulso.
+- **Como o William usa:** aprova o conceito e o preço de teste, vê o sinal de interesse medido e decide se produz, ajusta preço ou arquiva. **O que ele recebe:** um primeiro produto digital com evidência real de preço e demanda do segmento — e um critério de morte barato se não houver tração.
 
 ## 5. Um episódio, ponta a ponta (usando o EP-001 como exemplo)
 
@@ -163,5 +180,5 @@ Nenhuma fase começa sem a anterior entregar algo que o William tenha visto e ap
 1. **Fase 1 agora?** Criar o subdomínio `studio.williamgama.com` e o esqueleto (telas + registro de decisões + importação do EP-001) pode começar?
 2. **Ordem das frentes:** pesquisa de temas (Fase 2) ou títulos/capas (Fase 3) primeiro, se só uma puder andar por vez?
 3. **Voz automática:** retomamos a rota congelada (exige comprovar o tier gratuito e ligar as flags), seguimos com geração manual definitiva, ou encerramos a rota?
-4. **Produto digital:** o primeiro teste é o atlas baixável do episódio, o caderno/newsletter ou a ferramenta de fichas?
+4. **Produto digital:** aprova o piloto **"Colorir o episódio" (PDF)** com atlas como bônus de 1 página e teste de preço US$ 4,99–6,99 (§4.10, com evidência datada), ou prefere outra frente (worksheets de professor / quiz-ferramenta)?
 5. **Registro do canal:** quando registrar o `@canvaswild` no YouTube (nome verificado livre em 19/12/2026 — disponibilidade não é garantida para sempre)?
