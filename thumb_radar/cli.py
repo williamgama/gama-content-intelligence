@@ -36,15 +36,16 @@ def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
         report = build_report(load_entries(args.input), limit=args.limit)
+        # JSON estrito: allow_nan=False levanta se qualquer nao-finito escapar.
+        report_text = json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False)
+        page_text = contact_sheet_html(report, args.title)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"erro: {exc}")
         return 2
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "index.html").write_text(
-        contact_sheet_html(report, args.title), encoding="utf-8")
-    (out / "report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (out / "index.html").write_text(page_text, encoding="utf-8")
+    (out / "report.json").write_text(report_text + "\n", encoding="utf-8")
     print(f"validos={report['n_valid']} pulados={len(report['skipped'])} -> {out}")
     return 0
 

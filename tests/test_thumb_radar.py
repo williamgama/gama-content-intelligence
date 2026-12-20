@@ -68,6 +68,56 @@ class TestThumbRadar(unittest.TestCase):
         self.assertIn("&lt;script&gt;", page)
         self.assertNotIn("<script>\"x\"", page)
 
+    def test_top_by_views_per_subscriber_with_limit_1(self):
+        # OC7-1: lider por views/inscritos nao pode sumir com --limit 1.
+        rep = build_report([
+            entry("abcdefghijk", "gigante", 1000000, subscribers=500000),
+            entry("lmnopqrstuv", "pequeno viral", 5000, subscribers=100),
+        ], limit=1)
+        self.assertEqual(rep["top_by_views"][0]["video_id"], "abcdefghijk")
+        self.assertEqual(rep["top_by_views_per_subscriber"][0]["video_id"],
+                         "lmnopqrstuv")
+        self.assertAlmostEqual(
+            rep["top_by_views_per_subscriber"][0]["views_per_subscriber"], 50.0)
+
+    def test_non_finite_preserves_valid_and_strict_json(self):
+        # OC7-2: inf em views pula o item; idade infinita vira null; JSON estrito.
+        rep = build_report([
+            entry("abcdefghijk", "infinito", float("inf")),
+            entry("lmnopqrstuv", "valido", 100, age_days=float("inf"),
+                  subscribers=float("nan")),
+        ])
+        self.assertEqual(rep["n_valid"], 1)
+        self.assertEqual(rep["skipped"][0]["reason"], "non_finite_views")
+        only = rep["top_by_views"][0]
+        self.assertIsNone(only["age_days"])
+        self.assertIsNone(only["views_per_day"])
+        self.assertIsNone(only["views_per_subscriber"])
+        text = json.dumps(rep, ensure_ascii=False, allow_nan=False)
+        self.assertNotIn("Infinity", text)
+        self.assertNotIn("NaN", text)
+
+    def test_dates_derive_age_and_preserve_instants(self):
+        # OC7-3: sem age_days, deriva das datas e preserva os instantes.
+        rep = build_report([
+            entry("abcdefghijk", "com datas", 1000,
+                  published_at_utc="2026-12-01T00:00:00Z",
+                  observed_at_utc="2026-12-03T00:00:00Z"),
+        ])
+        e = rep["top_by_views"][0]
+        self.assertEqual(e["published_at_utc"], "2026-12-01T00:00:00Z")
+        self.assertEqual(e["observed_at_utc"], "2026-12-03T00:00:00Z")
+        self.assertEqual(e["age_source"], "derived_from_dates")
+        self.assertAlmostEqual(e["age_days"], 2.0)
+        self.assertAlmostEqual(e["views_per_day"], 500.0)
+        self.assertIn("media desde a publicacao",
+                      rep["metric_definitions"]["views_per_day"])
+        self.assertIn("nao infere", rep["metric_definitions"]["views_per_subscriber"])
+
+    def test_html_labelled_ordered_by_views(self):
+        rep = build_report([entry("abcdefghijk", "x", 10)])
+        self.assertIn("ordenado por views", contact_sheet_html(rep))
+
     def test_cli_end_to_end(self):
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / "videos.json"

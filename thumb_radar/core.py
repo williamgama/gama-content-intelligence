@@ -1,18 +1,27 @@
 """Motor minimo de thumbs performaticas do segmento — GCI-033 v1.
 
 Entrada: snapshots JSON (lista ou {"videos": [...]}) com video_id, title,
-views e, opcionais, channel_id, subscribers, duration_sec, age_days.
-Saida: ranking + relatorio de padroes de titulo + contact-sheet HTML cujas
-miniaturas sao servidas de i.ytimg.com (URL publica padrao do YouTube; esta
-versao nao baixa imagens nem chama rede). Custo zero, stdlib apenas.
+views e, opcionais, channel_id, subscribers, duration_sec, age_days ou
+published_at_utc+observed_at_utc (ISO-8601; idade derivada das datas quando
+age_days nao vem explicito, registrada em age_source).
+Saida: rankings (views, views/dia como media desde a publicacao, e
+views/inscritos como proxy descritivo) + relatorio de padroes de titulo +
+contact-sheet HTML ordenado por views, cujas miniaturas sao servidas de
+i.ytimg.com (URL publica padrao do YouTube; esta versao nao baixa imagens
+nem chama rede). Custo zero, stdlib apenas.
 
-Views/inscritos e views/dia sao proxies descritivos por snapshot; sem
-inscritos/idade, o campo fica null (nunca fallback numerico).
+Metodo explicito: nenhuma metrica aqui infere desempenho da miniatura;
+views/inscritos e views/dia sao proxies por snapshot. Sem inscritos/idade,
+o campo fica null (nunca fallback numerico). Numeros nao finitos
+(NaN/infinito) sao rejeitados por item sem abortar os validos, e a saida
+JSON e estrita (allow_nan=False).
 """
 from __future__ import annotations
 
 import html
+import math
 import re
+from datetime import datetime, timezone
 
 _VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 _SUPERLATIVES = {
@@ -45,9 +54,28 @@ def title_patterns(title):
 
 
 def _positive(value):
+    """Numero positivo e finito; qualquer outra coisa vira None (sem abortar)."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    return float(value) if value > 0 else None
+    fval = float(value)
+    return fval if (math.isfinite(fval) and fval > 0) else None
+
+
+def _finite_or_none(value):
+    return value if (value is not None and math.isfinite(value)) else None
+
+
+def _parse_dt(value):
+    if not isinstance(value, str) or not value.strip():
+        return None
+    text = value.strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    return dt.astimezone(timezone.utc) if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
 def normalize_entry(raw):
@@ -57,22 +85,43 @@ def normalize_entry(raw):
     video_id = raw.get("video_id")
     if not isinstance(video_id, str) or not _VIDEO_ID_RE.match(video_id):
         return None, "invalid_video_id"
-    views = _positive(raw.get("views"))
+    raw_views = raw.get("views")
+    if (isinstance(raw_views, (int, float)) and not isinstance(raw_views, bool)
+            and not math.isfinite(float(raw_views))):
+        return None, "non_finite_views"
+    views = _positive(raw_views)
     if views is None:
         return None, "views_missing_or_zero"
     title = str(raw.get("title") or "")
     subscribers = _positive(raw.get("subscribers"))
+    duration = _positive(raw.get("duration_sec"))
+    published_raw = raw.get("published_at_utc")
+    observed_raw = raw.get("observed_at_utc")
     age_days = _positive(raw.get("age_days"))
+    age_source = "explicit" if age_days is not None else None
+    if age_days is None:
+        pub, obs = _parse_dt(published_raw), _parse_dt(observed_raw)
+        if pub is not None and obs is not None and obs > pub:
+            age_days = (obs - pub).total_seconds() / 86400.0
+            if age_days > 0 and math.isfinite(age_days):
+                age_source = "derived_from_dates"
+            else:
+                age_days = None
     entry = {
         "video_id": video_id,
         "title": title,
         "channel_id": raw.get("channel_id"),
         "views": int(views),
         "subscribers": int(subscribers) if subscribers else None,
-        "duration_sec": raw.get("duration_sec"),
+        "duration_sec": int(duration) if duration else None,
+        "published_at_utc": published_raw if isinstance(published_raw, str) else None,
+        "observed_at_utc": observed_raw if isinstance(observed_raw, str) else None,
         "age_days": age_days,
-        "views_per_subscriber": (views / subscribers) if subscribers else None,
-        "views_per_day": (views / age_days) if age_days else None,
+        "age_source": age_source,
+        "views_per_subscriber": _finite_or_none(
+            (views / subscribers) if subscribers else None),
+        "views_per_day": _finite_or_none(
+            (views / age_days) if age_days else None),
         "thumb_url": thumb_url(video_id),
         "patterns": title_patterns(title),
     }
@@ -95,6 +144,9 @@ def build_report(raw_entries, limit=30):
     ranked = sorted(entries, key=lambda e: e["views"], reverse=True)[:limit]
     by_day = sorted((e for e in entries if e["views_per_day"] is not None),
                     key=lambda e: e["views_per_day"], reverse=True)[:limit]
+    by_subscriber = sorted(
+        (e for e in entries if e["views_per_subscriber"] is not None),
+        key=lambda e: e["views_per_subscriber"], reverse=True)[:limit]
     pattern_counts = {}
     for e in entries:
         for key, val in e["patterns"].items():
@@ -106,6 +158,12 @@ def build_report(raw_entries, limit=30):
         "pattern_counts": pattern_counts,
         "top_by_views": ranked,
         "top_by_views_per_day": by_day,
+        "top_by_views_per_subscriber": by_subscriber,
+        "metric_definitions": {
+            "views_per_day": "media desde a publicacao (views/idade em dias); nao e velocidade de janela",
+            "views_per_subscriber": "proxy descritivo views/inscritos do snapshot; nao infere origem das views nem desempenho da miniatura",
+            "ordering": "contact-sheet ordenado por views (decrescente); rankings secundarios respeitam o mesmo --limit",
+        },
     }
 
 
@@ -114,8 +172,8 @@ def contact_sheet_html(report, sheet_title="Radar de thumbs — segmento"):
         chips = "".join(
             f'<span class="chip">{html.escape(k)}</span>'
             for k, v in e["patterns"].items() if v is True)
-        vps = (f"{e['views_per_subscriber']:.2f} views/insc" if e["views_per_subscriber"] else "views/insc: null")
-        vpd = (f"{e['views_per_day']:,.0f}/dia" if e["views_per_day"] else "views/dia: null")
+        vps = (f"{e['views_per_subscriber']:.2f} views/insc (proxy)" if e["views_per_subscriber"] else "views/insc: null")
+        vpd = (f"{e['views_per_day']:,.0f}/dia (media desde pub.)" if e["views_per_day"] else "views/dia: null")
         return (
             '<figure class="card">'
             f'<img loading="lazy" src="{html.escape(e["thumb_url"])}" alt="">'
@@ -133,5 +191,7 @@ def contact_sheet_html(report, sheet_title="Radar de thumbs — segmento"):
             "padding:1px 7px;margin:1px;font-size:11px}"
             "</style></head><body>"
             f"<h1>{html.escape(sheet_title)}</h1>"
-            f'<p>{report["n_valid"]} validos · padroes: {html.escape(str(report["pattern_counts"]))}</p>'
+            f'<p>{report["n_valid"]} validos · ordenado por views (decrescente) · '
+            f'views/dia = media desde a publicacao · views/inscritos = proxy descritivo '
+            f'(sem inferir desempenho da miniatura) · padroes: {html.escape(str(report["pattern_counts"]))}</p>'
             f'<div class="grid">{cards}</div></body></html>\n')
