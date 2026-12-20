@@ -94,27 +94,54 @@ O Estúdio não automatiza a criação nem publica nada sozinho. Ele **organiza 
 - **Como o William usa:** confere o pacote numa tela só e publica manualmente no YouTube quando estiver pronto. O Estúdio nunca publica sozinho.
 - **O que ele recebe:** zero retrabalho de montar a publicação do zero.
 
-### 4.10 Produto digital do canal (para não depender só de anúncios)
+### 4.10 Funil comercial: do vídeo ao produto (receita própria além do AdSense do YouTube)
 
-O William questionou a demanda do atlas e sugeriu um **livro de colorir em PDF do episódio**. Pesquisa de mercado feita em 19/12/2026 (somente sinais observáveis — preço listado, avaliações e sinais de venda; nenhum número de conversão inventado):
+Desenho aprovado como conceito pelo William (19/12/2026): o vídeo/short não é o fim — é a porta de entrada de um funil onde o episódio vira quiz, o quiz entrega o livro de colorir, o e-mail captura o interessado e a oferta paga vem depois, com o produto certo para cada público (família/pais, professores).
 
-| Produto do segmento | Preço observado | Sinal de demanda observado (19/12/2026) |
+**O funil, passo a passo:**
+
+1. **Vídeo (YouTube, EN oficial + PT-BR faixa)** — fim do vídeo, descrição e comentário fixado chamam para a página do episódio no Estúdio (`studio.williamgama.com/episodio/...`), nunca para "clicar em anúncio".
+2. **Quiz dinâmico do episódio** — página com perguntas tiradas dos fatos do roteiro (ele mesmo gera as perguntas das cenas aprovadas), resultado imediato com o fato explicado por trás de cada resposta.
+3. **Recompensa = livro de colorir** — quem completa (ou acerta o mínimo definido) baixa amostra gratuita do "Colorir o episódio" (páginas-traço + fato/fonte). A recompensa é o produto, nunca clique em anúncio.
+4. **Captura de e-mail** — a entrega do PDF pede o e-mail (consentimento claro, finalidade declarada, descadastro em 1 clique). Plataforma de e-mail gratuita até o limite abaixo.
+5. **Slides/páginas com anúncios próprios e de rede** — a página do episódio e os slides do quiz exibem (a) anúncios AdSense do site próprio, quando/quiser aprovado, em posições passivas; (b) espaços dos produtos próprios. Anúncio nunca é condição da recompensa.
+6. **Upsell pago (só com sinal medido)** — pacote completo de colorir do episódio; depois, conforme o público que aparecer: worksheets/atlas para professores (loja própria ou marketplace) e, por último, assinatura para professores (pacotes + quiz de sala), quando houver demanda comprovada desse comprador.
+
+**Evidência de preço/demanda do segmento (observada em 19/12/2026; nenhum número de conversão inventado):**
+
+| Produto do segmento | Preço observado | Sinal observado |
 |---|---|---|
-| Livros de colorir de dinossauros (Amazon, impressos) | **US$ 7,99–9,37** (ex.: 50 páginas realistas a US$ 7,99; 50 grandes a US$ 9,37) | Prateleira ativa com lançamentos novos em 2026 e séries de vários títulos — categoria viva, mas disputada no impresso |
-| Worksheets de professor com dinossauros (Teachers Pay Teachers) | **US$ 2,59** avulso; pacotes US$ 7,39–8,99 | Produto real com **56 avaliações (4,95/5)** e resenhas recentes (out/2026): comprador-professor existe e paga pouco por peça, mais em pacotes |
-| Pôsteres educativos imprimíveis (Etsy descarga digital) | **US$ 2,99–9,88_por conjunto** (conjuntos de 14–30 pôsteres em promoção) | Oferta abundante e barata — pôster/atlas solo é commodity de preço baixo |
-| Quiz interativo de dinossauros | Ferramentas de quiz para professores: **US$ 3–25/mês por professor** (planos públicos de plataforma) | Demanda é pela *ferramenta de assinatura em sala*, não por PDF de quiz avulso |
+| Livros de colorir de dinossauros (Amazon, impressos) | US$ 7,99–9,37 | Prateleira ativa, lançamentos em 2026 — categoria viva e disputada |
+| Worksheets de professor (Teachers Pay Teachers) | US$ 2,59 avulso; pacotes US$ 7,39–8,99 | Produto conferido: 56 avaliações (4,95/5), resenhas recentes (out/2026) |
+| Pôsteres educativos imprimíveis (Etsy) | US$ 2,99–9,88 por conjunto | Oferta abundante/barata — atlas/pôster solo é commodity (por isso atlas vira bônus, não produto) |
+| Quiz interativo para professores | US$ 3–25/mês por professor (planos públicos de plataforma) | Quem paga é a *ferramenta de assinatura em sala*, não o PDF de quiz |
 
-**Aviso sobre "mercado total":** os relatórios comerciais de mercado de livros de colorir divergem por ordens de magnitude entre si (de ~US$ 215 milhões a mais de US$ 13 bilhões para 2025, conforme a consultoria). Este plano **não usa** esses tamanhos de mercado para decidir nada — só preço/demanda observáveis em anúncios reais.
+Relatórios comerciais de "tamanho de mercado" de colorir divergem por ordens de magnitude entre consultorias (de ~US$ 215 milhões a >US$ 13 bilhões para 2025) — **não são usados** para decidir nada neste plano.
 
-**Produto piloto atualizado (decisão a confirmar): "Colorir o episódio" em PDF.**
-- O que é: pacote baixável derivado dos assets do próprio episódio — cada cena-chave vira página de colorir (arte em traço a partir da pintura aprovada) com um fato curto e a fonte na mesma página. Custo marginal quase zero: nasce do material que a produção já cria.
-- O atlas **sai de produto principal e vira bônus de 1 página** dentro do pacote (mapa/linha do tempo), porque pôster/atlas solo compete no segmento mais barato e lotado acima.
-- Preço de teste proposto: **US$ 4,99–6,99** para o PDF digital — dentro da faixa observada de imprimíveis digitais, abaixo do livro impresso. É hipótese de teste, não previsão de receita.
-- **Validação antes de produzir em escala (funil do Notion):** anunciar o pacote na descrição/comentário fixado do EP-001 e medir cliques e pedidos ("quero o PDF") por um período definido; só produzir a coleção completa se o sinal aparecer. Sem sinal, o piloto morre barato.
-- **Worksheets de professor ficam para uma segunda frente**, e só se os comentários mostrarem demanda desse público: a evidência do Teachers Pay Teachers mostra comprador, mas exige alinhamento curricular (séries/standards) — custo de produção maior que o colorir.
-- **Quiz interativo** fica para a fase de micro-SaaS (Fase 7): a demanda paga está na ferramenta de assinatura para professores, não no download avulso.
-- **Como o William usa:** aprova o conceito e o preço de teste, vê o sinal de interesse medido e decide se produz, ajusta preço ou arquiva. **O que ele recebe:** um primeiro produto digital com evidência real de preço e demanda do segmento — e um critério de morte barato se não houver tração.
+**Requisitos e taxas das plataformas (fontes oficiais/públicas, acessadas em 19/12/2026):**
+
+| Frente | Requisito/taxa verificada | Fonte |
+|---|---|---|
+| **AdSense no site próprio** | Ser maior de 18 anos; site próprio com acesso ao HTML; conteúdo **original, de qualidade e que atraia audiência**; conformidade com as políticas do programa. A página oficial **não declara mínimo de tráfego** — a aprovação é revisão do site (conteúdo pronto antes de aplicar). | Google AdSense Help, *Eligibility requirements* (answer/9724) |
+| **Afiliados Amazon (US)** | Aplicação aprovada na prática com **≥3 vendas qualificantes em 180 dias** (conta encerrada sem isso); divulgação obrigatória do vínculo nos links | Amazon Associates, regras oficiais de participação |
+| **Loja própria (Gumroad)** | **10% + US$ 0,50** por venda direta (30% se a compra vier do marketplace interno); sem mensalidade | Página de pricing do Gumroad |
+| **Marketplace de professores (TpT)** | Vendedor Basic: **55%** da venda + US$ 0,30/transação, taxa única de US$ 29; Exclusive: 77,5% com anuidade — só vale a pena com volume/alinhamento curricular | Help oficial do Teachers Pay Teachers |
+| **E-mail (Kit, ex-ConvertKit)** | Plano **Free: US$ 0 até 10.000 assinantes confirmados**, com formulários e páginas de captura ilimitados | Help oficial do Kit |
+
+**Regras do funil (para nunca virar problema de plataforma):**
+
+- Recompensa do quiz é o produto (colorir), **jamais** clique em anúncio — incentivar clique viola as políticas de anúncios e derruba a conta.
+- Todo parceiro pago identificado como tal (divulgação de afiliado), e-mail só com consentimento e finalidade clara (LGPD), sem compra/lista de terceiros.
+- Medição própria do funil (clique vídeo→página, conclusão do quiz, opt-in, compra) com metas definidas **depois** da linha de base do EP-001 — nenhum benchmark de mercado é usado como meta.
+
+**Piloto comercial (sequência mínima, custo zero):**
+
+1. Lançar EP-001 com página do episódio + quiz simples (perguntas do roteiro aprovado) + amostra do colorir por e-mail (Kit free).
+2. Medir o funil por 28 dias (comparável ao período de medição recomendado para faixas de áudio) e só então decidir preço do pacote completo (faixa de teste US$ 4,99–6,99, dentro dos preços observados) e a frente de professor (worksheet avulso via marketplace ou assinatura própria).
+3. AdSense no site próprio entra quando o site estiver pronto para a revisão (conteúdo original publicado, navegação e páginas institucionais) — não é pré-condição do funil: os espaços de produto próprio funcionam antes.
+
+**Como o William usa:** aprova o desenho, o preço de teste e cada oferta antes de ela ir ao ar; vê o funil medido por etapa. **O que ele recebe:** uma segunda receita (produtos próprios + anúncios no site próprio) construída sobre a audiência do episódio — validada por sinal real antes de escalar, em vez de depender só do AdSense do YouTube.
+
 
 ## 5. Um episódio, ponta a ponta (usando o EP-001 como exemplo)
 
