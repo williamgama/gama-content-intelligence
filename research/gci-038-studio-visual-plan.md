@@ -160,6 +160,49 @@ As metas de cada etapa são definidas **depois** da linha de base do EP-001 (pri
 
 > **Próxima etapa prevista (decisão do William):** levar este desenho ao **conselho externo** para estruturar a lógica fina de remuneração (precificação, bundles, oferta âncora, assinatura) já com a linha de base do EP-001 em mãos — nenhum preço final é cravado antes disso.
 
+### 4.10.1 Teste cego — arquitetura comercial v1 derivada só da evidência
+
+**Protocolo (decisão do William, 19/12/2026):** esta versão foi desenhada **sem olhar sugestões de conselho nem o documento "atlas"** — apenas (a) a evidência de demanda/preço coletada em 19/12 (§4.10) e (b) o exemplo do quiz como semente. O pessoal revisa esta versão às cegas primeiro; a versão do conselho externo vem depois e as duas são comparadas (§4.10.2). Nenhuma fonte além das já registradas foi usada aqui.
+
+**Derivação evidência → decisão (cada escolha rastreável):**
+
+| Evidência (19/12/2026) | Decisão de arquitetura que dela decorre |
+|---|---|
+| Colorir impresso US$ 7,99–9,37 com prateleira ativa e lançamentos em 2026 | Produto-âncora digital do episódio na faixa abaixo do impresso (teste US$ 4,99–6,99), derivado dos assets já produzidos |
+| Worksheet de professor US$ 2,59 com 56 avaliações (4,95/5); pacotes US$ 7,39–8,99 | Trilha de professor em marketplace, com preço por peça baixo e valor no pacote; só com alinhamento curricular |
+| Pôsteres/atlas digitais US$ 2,99–9,88 por conjunto, oferta abundante | Atlas/pôster solo **não** é produto: vira bônus dentro do pacote principal |
+| Ferramentas de quiz para professores US$ 3–25/mês por professor | Recorrência de professor se vende como **ferramenta/pacote mensal**, não como PDF avulso — assinatura vem depois do sinal |
+| AdSense em site próprio: sem mínimo de tráfego declarado; aprovação por revisão do site (oficial) | Anúncio é **camada paralela opcional** (entra quando o site estiver pronto para revisão); o funil monetiza sem ele desde o dia 1 via produto próprio |
+| Venda direta (Gumroad): 10% + US$ 0,50, sem mensalidade | Loja direta é a vitrine principal (maior margem fica no produtor); marketplace é distribuição secundária |
+| E-mail (Kit): gratuito até 10.000 assinantes | Captura de e-mail desde o episódio 1, custo zero até escala grande |
+| Afiliado Amazon (EUA): ≥3 vendas qualificantes/180 dias | Afiliado só com tráfego capaz de gerar essas vendas e só produto com fit direto (livros/kits do episódio) |
+
+**Arquitetura v1 (fluxo):**
+
+1. **Descoberta** — vídeo longo/shorts/busca levam à página do episódio no Estúdio.
+2. **Isca gratuita rotativa por episódio** (uma por vez; quiz é a semente/exemplo inicial): amostra de colorir, placar de quiz com fato explicado, ficha de fatos ou atlas de 1 página. Consumo medido por isca.
+3. **Captura de e-mail** na entrega (consentimento claro), com tag de interesse (família/professor/curioso) declarada pelo próprio visitante.
+4. **Sequência de boas-vindas** (entrega → bastidores/fontes → oferta principal).
+5. **Produto principal direto** — pacote digital do episódio/temporada na loja própria, preço de teste ancorado na evidência acima.
+6. **Trilha paralela de anúncios** — house ads dos produtos próprios desde o dia 1; AdSense do site próprio quando aprovado; afiliados com fit somente; YouTube (YPP) nunca como premissa.
+7. **Expansão só com sinal:** bundle de temporada → pacote de professor no marketplace → assinatura (famílias/professores) → impresso sob demanda → patrocínio com mídia-kit de métricas próprias. Cada degrau exige a métrica da etapa anterior registrada (downloads, opt-ins, vendas, reembolsos) — sem benchmark externo como meta.
+
+**Métricas da v1 (definições; metas só após linha de base do EP-001):** clique vídeo→página · conclusão da isca · opt-in · venda por mil endereços entregues · receita por mil espectadores (mistura própria+afiliados+anúncios) · reembolso/reclamação por mil vendas (guarda de qualidade).
+
+**Como o William usa:** aprova/reprova esta v1 por item (preço-âncora, ordem das camadas, isca inicial) sabendo que ela será comparada à versão do conselho depois — divergências são informação, não erro.
+
+### 4.10.2 Comparação com o conselho (preencher depois — ainda não existe versão do conselho)
+
+| Critério | V1 cega (esta seção) | Versão do conselho (a preencher) |
+|---|---|---|
+| Produto-âncora e preço | Colorir do episódio, teste US$ 4,99–6,99 | _a preencher_ |
+| Canal de venda principal | Loja direta (10% + US$ 0,50) | _a preencher_ |
+| Dependência de aprovação de anúncios | Nenhuma (AdSense é camada paralela) | _a preencher_ |
+| Ordem de ativação | Isca/e-mail → direto → marketplace → assinatura → patrocínio | _a preencher_ |
+| Risco principal assumido | Preço digital sem conversão medida | _a preencher_ |
+
+**Protocolo de comparação:** somente após o EP-001 gerar linha de base própria (conversões do funil real) e o conselho entregar sua versão com a mesma régua de evidência (preço/demanda observáveis, sem benchmark inventado). Diferenças serão decididas pelo William item a item, registrando o motivo — a versão cega não é descartada em bloco, vira insumo da decisão.
+
 ## 5. Um episódio, ponta a ponta (usando o EP-001 como exemplo)
 
 1. **Ideia entra na fila** — o sistema sugere temas com evidência; o William aprova "o fóssil contra a pintura clássica".
@@ -224,5 +267,6 @@ Nenhuma fase começa sem a anterior entregar algo que o William tenha visto e ap
 1. **Fase 1 agora?** Criar o subdomínio `studio.williamgama.com` e o esqueleto (telas + registro de decisões + importação do EP-001) pode começar?
 2. **Ordem das frentes:** pesquisa de temas (Fase 2) ou títulos/capas (Fase 3) primeiro, se só uma puder andar por vez?
 3. **Voz automática:** retomamos a rota congelada (exige comprovar o tier gratuito e ligar as flags), seguimos com geração manual definitiva, ou encerramos a rota?
-4. **Arquitetura comercial (§4.10):** aprova o desenho em camadas (produto direto → marketplace/afiliados → AdSense opcional → assinatura → patrocínio futuro) e o piloto "Colorir o episódio", ou quer ajustar a ordem/preços antes de levar ao conselho externo?
+4. **Arquitetura comercial (§4.10/§4.10.1):** aprova o desenho em camadas e o piloto "Colorir o episódio" na versão **cega** (só evidência + quiz-semente), para revisão do pessoal antes do conselho externo — ou quer ajustar ordem/preços primeiro?
 5. **Registro do canal:** quando registrar o `@canvaswild` no YouTube (nome verificado livre em 19/12/2026 — disponibilidade não é garantida para sempre)?
+6. **Teste cego do pessoal:** quem revisa a §4.10.1 às cegas (sem ver a versão do conselho, que ainda não existe) e com que prazo, antes de liberarmos a comparação do §4.10.2?
