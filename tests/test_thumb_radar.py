@@ -118,6 +118,59 @@ class TestThumbRadar(unittest.TestCase):
         rep = build_report([entry("abcdefghijk", "x", 10)])
         self.assertIn("ordenado por views", contact_sheet_html(rep))
 
+    def test_mixed_batch_isolation(self):
+        # OC7: lote misto — nenhum item invalido aborta os validos; JSON estrito.
+        rep = build_report([
+            entry("abcdefghijk", "valido um", 100, subscribers=10, age_days=2),
+            entry("lmnopqrstuv", "views gigante", 10 ** 400),
+            entry("vwxyzABC012", "idade gigante", 50, age_days=10 ** 400),
+            entry("12345678901", "data extrema", 75,
+                  published_at_utc="9999-12-31T23:59:59-14:00",
+                  observed_at_utc="9999-12-31T23:59:59-14:00"),
+            entry("validoDois1", "valido dois", 200,
+                  channel_id=float("inf")),
+            entry("validoTres1", "valido tres", 300,
+                  channel_id=10 ** 400),
+        ])
+        ids = [e["video_id"] for e in rep["top_by_views"]]
+        self.assertIn("abcdefghijk", ids)
+        self.assertIn("validoDois1", ids)
+        self.assertIn("validoTres1", ids)
+        self.assertNotIn("lmnopqrstuv", ids)
+        reasons = [s["reason"] for s in rep["skipped"]]
+        self.assertIn("non_finite_views", reasons)
+        by_id = {e["video_id"]: e for e in rep["top_by_views"] + rep["top_by_views_per_day"]}
+        self.assertIsNone(by_id["vwxyzABC012"]["age_days"])
+        self.assertIsNone(by_id["validoDois1"]["channel_id"])
+        self.assertIsNone(by_id["validoTres1"]["channel_id"])
+        text = json.dumps(rep, ensure_ascii=False, allow_nan=False)
+        self.assertNotIn("Infinity", text)
+        self.assertNotIn("NaN", text)
+        page = contact_sheet_html(rep)
+        self.assertIn("valido um", page)
+
+    def test_cli_mixed_batch_writes_both_artifacts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "videos.json"
+            out = Path(tmp) / "out"
+            payload = {"videos": [
+                entry("abcdefghijk", "valido", 100),
+                entry("lmnopqrstuv", "gigante", 10 ** 400),
+                entry("vwxyzABC012", "canal inf", 50, channel_id=float("inf")),
+            ]}
+            src.write_text(json.dumps(payload), encoding="utf-8")
+            proc = subprocess.run(
+                [sys.executable, "-m", "thumb_radar", "--input", str(src),
+                 "--output-dir", str(out)],
+                cwd=REPO_ROOT, capture_output=True, text=True, timeout=60)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            text = (out / "report.json").read_text(encoding="utf-8")
+            self.assertNotIn("Infinity", text)
+            self.assertNotIn("NaN", text)
+            report = json.loads(text)
+            self.assertEqual(report["n_valid"], 2)
+            self.assertTrue((out / "index.html").exists())
+
     def test_cli_end_to_end(self):
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / "videos.json"

@@ -54,10 +54,17 @@ def title_patterns(title):
 
 
 def _positive(value):
-    """Numero positivo e finito; qualquer outra coisa vira None (sem abortar)."""
+    """Numero positivo e finito; qualquer outra coisa vira None (sem abortar).
+
+    Inteiros JSON alem da faixa de float levantam OverflowError em float():
+    capturado aqui para isolar a falha ao item.
+    """
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    fval = float(value)
+    try:
+        fval = float(value)
+    except (OverflowError, ValueError, TypeError):
+        return None
     return fval if (math.isfinite(fval) and fval > 0) else None
 
 
@@ -73,9 +80,9 @@ def _parse_dt(value):
         text = text[:-1] + "+00:00"
     try:
         dt = datetime.fromisoformat(text)
-    except ValueError:
+        return dt.astimezone(timezone.utc) if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    except (ValueError, OverflowError):
         return None
-    return dt.astimezone(timezone.utc) if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
 def normalize_entry(raw):
@@ -86,9 +93,13 @@ def normalize_entry(raw):
     if not isinstance(video_id, str) or not _VIDEO_ID_RE.match(video_id):
         return None, "invalid_video_id"
     raw_views = raw.get("views")
-    if (isinstance(raw_views, (int, float)) and not isinstance(raw_views, bool)
-            and not math.isfinite(float(raw_views))):
-        return None, "non_finite_views"
+    if isinstance(raw_views, (int, float)) and not isinstance(raw_views, bool):
+        try:
+            finite_views = math.isfinite(float(raw_views))
+        except (OverflowError, ValueError, TypeError):
+            finite_views = False
+        if not finite_views:
+            return None, "non_finite_views"
     views = _positive(raw_views)
     if views is None:
         return None, "views_missing_or_zero"
@@ -110,7 +121,9 @@ def normalize_entry(raw):
     entry = {
         "video_id": video_id,
         "title": title,
-        "channel_id": raw.get("channel_id"),
+        # channel_id so string ou null: nao-finito/outro tipo nao pode vazar
+        # para a serializacao estrita nem abortar o lote.
+        "channel_id": raw.get("channel_id") if isinstance(raw.get("channel_id"), str) else None,
         "views": int(views),
         "subscribers": int(subscribers) if subscribers else None,
         "duration_sec": int(duration) if duration else None,
@@ -132,7 +145,11 @@ def build_report(raw_entries, limit=30):
     entries, skipped = [], []
     seen = set()
     for idx, raw in enumerate(raw_entries):
-        entry, reason = normalize_entry(raw)
+        try:
+            entry, reason = normalize_entry(raw)
+        except Exception as exc:  # isolamento final por item: nunca aborta o lote
+            skipped.append({"index": idx, "reason": f"entry_error:{type(exc).__name__}"})
+            continue
         if entry is None:
             skipped.append({"index": idx, "reason": reason})
             continue
