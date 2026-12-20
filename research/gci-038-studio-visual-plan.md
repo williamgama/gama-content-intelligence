@@ -2,16 +2,11 @@
 
 **Data:** 19/12/2026 · **Estado:** planejamento aprovado para desenho — **nada construído ainda**. Documento público para revisão do conselho. Custo zero em todas as fases (Cloudflare Free Tier, sem API paga).
 
-## 0. Domínio (verificação DNS, 19/12/2026)
+## 0. Domínio (confirmado pelo William, 19/12/2026)
 
-| Host | Resultado da consulta |
-|---|---|
-| `williamgalva.com` (com "l") | sem registros DNS |
-| `williamgama.com` | existe (Cloudflare: `dexter`/`gabriella.ns.cloudflare.com`, IPs `104.21.16.1/.32.1`) |
-| `estudio.williamgalva.com` | sem registros |
-| `estudio.williamgama.com` | sem registros (subdomínio ainda não criado) |
+**Destino confirmado: `studio.williamgama.com`** ("studio" com i, grafia em inglês).
 
-**Leitura:** o domínio real é `williamgama.com` (mesmo do GitHub `williamgama`). O plano usa **`estudio.williamgama.com`** como destino proposto; a grafia `williamgalva` parece erro de digitação — **confirmar com o William antes de criar qualquer DNS/registro**. Criar o subdomínio é ato da Fase 1 (build), não deste documento.
+Verificação DNS que sustenta a escolha: `williamgama.com` existe no Cloudflare (`dexter`/`gabriella.ns.cloudflare.com`, IPs `104.21.16.1/.32.1`); a variante com "l" (`williamgalva.com`) não tem registros; o subdomínio `studio.` ainda não está criado — criá-lo apontando para o Pages/Worker é ato da Fase 1 (build), não deste documento.
 
 ## 1. Visão e princípios
 
@@ -36,7 +31,7 @@ CRUD mínimo versionado: canal → episódios → decisões (pauta/título/thumb
 - Saída: candidatos com `views/inscritos` (proxy), razão vs mediana, velocidade e comentários/mil — sempre com `n`, exclusões e `null` motivado quando faltar denominador.
 
 ### 2.3 Interesse no tema como fator classificatório
-Score **explicado e auditável** (nunca número opaco único), composto por sinais independentes, cada um com peso visível e justificativa na UI:
+Score **explicado e auditável** (nunca número opaco único), composto por sinais independentes, cada um com peso visível e justificativa na UI. **O interesse no tema é fator de desempate** (ponderação do William, 19/12): entre candidatas empatadas nos sinais de desempenho, decide o interesse demonstrável (perguntas recorrentes, pedidos, sinais externos) — interesse nunca substitui evidência de desempenho, só desempata.
 - desempenho relativo (outlier/views-inscritos da pesquisa 2.2);
 - demanda expressa (perguntas recorrentes em comentários amostrados, com `n` declarado);
 - oferta insatisfatória (muitos vídeos, baixa qualidade percebida/sustentação);
@@ -51,6 +46,7 @@ Temas abaixo do piso de direitos/fatos são eliminados antes do score (filtros d
 
 ### 2.5 Thumbs sob demanda
 - Serviço sobre o `thumb_radar` v1: contact-sheet do segmento sob consulta (termo/canal/idioma), ranking completo (views, views/dia, views/inscritos).
+- **Referência de formato, identidade própria como padrão** (ponderação do William): o contact-sheet ensina *estrutura* (composição, contraste, "paused in action", texto complementar), mas toda thumb do canal segue o **sistema visual próprio do Canvas Wild** (motivo pictórico, paleta e tipografia consistentes entre episódios) — nunca a estética de um canal de referência. O registro de variantes grava qual padrão de formato foi usado e confirma a identidade aplicada.
 - Cadastro de variantes do episódio (brief, prompt de geração quando aplicável, arquivo final), com decisão registrada (módulo 2.1) e aprendizado (§2.9).
 - Geração de imagem por IA entra como **slot externo/manual** até haver rota aprovada: o Estúdio emite o prompt pack (composição, "paused in action", restrições de anatomia/texto) e recebe o arquivo de volta para registro.
 
@@ -73,10 +69,23 @@ Biblioteca de movimentos de câmera/animação **sem texto** (push-in, parallax 
 - Sugestões futuras ranqueadas por esse perfil **sempre com explicação** ("sugerido porque você aprovou X em EP-001"); o humano pode ignorar sem penalidade e o sistema registra o desvio como sinal, não como erro.
 - Nada de aprendizado opaco: sem perfil inferido invisível; tudo editável/excluível na UI.
 
-### 2.10 Áudio: PT-BR primeiro, depois idiomas com revisão IA
-- **Fase de lançamento: PT-BR.** Slots: roteiro → voz (TTS rota do worker quando aprovada/ativada — hoje **congelada** no PR #310 do gama-intelligence aguardando decisão; alternativa manual via AI Studio) → mix (loudness medido no programa final, inteligibilidade, respiros).
-- **Idiomas seguintes (EN/ES):** mesma cena/roteiro localizado com revisão por IA (terminologia, pronúncia de nomes, unidades, sincronia) + amostra de escuta nativa registrada; faixa múltipla no mesmo vídeo quando o canal estiver pronto (skill/notion: um upload, faixas por idioma).
-- Critérios de aceite por idioma: inteligibilidade, prosódia, pronúncia, duração de fala vs timestamps, ausência de vazamento de idioma errado.
+### 2.10 Áudio: EN oficial (sede EUA); PT-BR valida interno e vira faixa multilíngue
+Decisão do William (19/12/2026): o **idioma oficial do canal é o inglês** (sede EUA). O **PT-BR valida internamente primeiro** (aprovação dele antes de qualquer export) e entra como **faixa de áudio multilíngue do mesmo vídeo**. As demais versões **geram áudio/export do mesmo vídeo sem esperar performance** — localização é parte do pacote de produção do episódio, não uma segunda publicação condicional a resultado.
+
+- **Fluxo por episódio:** roteiro EN oficial → voz EN (faixa principal) → voz PT-BR (validação interna do William) → demais idiomas previstos no pacote → mix por faixa (loudness medido no programa final, inteligibilidade, respiros, sincronia com timestamps). Slots de voz: TTS via rota do worker quando aprovada/ativada (PR #310 hoje congelado aguardando decisão) ou geração manual (AI Studio) com upload do arquivo no Estúdio.
+- **Revisão por idioma:** terminologia, pronúncia de nomes, unidades e sincronia revisados com IA + amostra de escuta registrada por faixa; título/descrição traduzidos e thumbs localizadas fazem parte do mesmo export (ver requisitos abaixo).
+
+#### Requisitos das faixas multilíngue do YouTube (fonte oficial, 19/12/2026)
+
+Referência primária: YouTube Help — *Add Multi-language features to your videos* (`support.google.com/youtube/answer/13338784`).
+
+- **Elegibilidade:** upload de faixa customizada exige acesso a **Advanced features** no canal (verificar em Studio → Settings → Channel → Feature eligibility **antes** de produzir lote de idiomas; verificação de identidade pode ser necessária — o recurso não aparece sem isso). Dublagem automática do YouTube tem elegibilidade própria e separada (não é pressuposto).
+- **Upload por vídeo (desktop):** Studio → **Languages** → vídeo → **Add language** → em *Dub*, **Add → Select file** → arquivo **somente áudio, formato suportado, duração aproximadamente igual à do vídeo** → Publish. Vale para vídeo novo ou já publicado; uma faixa por idioma, no mesmo watch page (views/comentários únicos; espectador troca em Settings → Audio track, com padrão pela preferência dele).
+- **Custom ≠ automático:** a faixa custom deve ser produzida/revisada fora do YouTube e enviada pronta. Se já existir dublagem automática no idioma, é preciso **apagar a automática antes** de subir a custom (a exclusão é permanente — ter a revisão pronta antes).
+- **Metadados localizados são trilhas separadas:** título/descrição traduzidos e **thumbs localizadas** (long-form: Languages → idioma → Thumbnail → Add) não exigem a faixa de áudio, e vice-versa — o export do episódio leva os três juntos por idioma.
+- **Qualidade/sincronia:** duração total igual não prova sincronia; conferir início/meio/fim contra a ação visível (nossa vantagem: motions sem texto embutido, §2.8, e timestamps por cena, §2.7). Conteúdo com copyright diferente na faixa secundária pode ser removido.
+- **Medição:** YouTube Insights separa views/watch time **por idioma de áudio** — é essa a régua de decisão de expandir idiomas (não geography isolada). A promessa oficial de >25% de watch time fora do idioma primário entre adotantes é relato de plataforma, não meta nem garantia para canal novo.
+- **Critérios de aceite por faixa (nosso gate):** inteligibilidade, prosódia, pronúncia, duração de fala vs timestamps, ausência de vazamento de idioma errado, título/thumb localizados consistentes com a promessa.
 
 ### 2.11 Produção (pacote de saída por episódio)
 Export único e revisável: roteiro final com capítulos (vídeo e descrição idênticos), lista de assets com licenças, variantes de título/thumb e plano Test&Compare, prompts usados, faixas de áudio, checklist de publicação (descrição, tags factuais, divulgação de conteúdo sintético quando aplicável). Nada publica sem clique humano explícito fora do Estúdio.
@@ -84,7 +93,7 @@ Export único e revisável: roteiro final com capítulos (vídeo e descrição i
 ## 3. Arquitetura Cloudflare (custo zero)
 
 ```
-estudio.williamgama.com  (proposto; DNS so na Fase 1, apos confirmacao)
+studio.williamgama.com  (confirmado; DNS criado na Fase 1)
         │
    Cloudflare Pages        frontend estatico (UI do estudio)
         │
@@ -110,11 +119,11 @@ Schema D1 mínimo (extensão, sem duplicar os registros existentes do repo):
 | Fase | Entregável verificável | Depende de | Paralelo com |
 |---|---|---|---|
 | **0 — Plano (esta)** | Este documento + confirmação do domínio pelo William | — | — |
-| **1 — Esqueleto operável** | DNS `estudio.*` (após confirmar grafia), Pages+Worker+D1 mínimos, CRUD canais/episódios/decisões; importar P1 e a árvore do Notion como dados | Confirmação do domínio | — |
+| **1 — Esqueleto operável** | DNS `studio.williamgama.com` (confirmado), Pages+Worker+D1 mínimos, CRUD canais/episódios/decisões; importar P1 e a árvore do Notion como dados | — | — |
 | **2 — Pesquisa EN+PT** | Cron semanal de snapshots com inscritos; ranking do `outlier_intelligence` na UI; fator interesse v1 (§2.3) | Fase 1 (persistência) | Fase 3 |
 | **3 — Títulos & thumbs** | Biblioteca de padrões + variantes A/B/C; contact-sheet sob demanda do `thumb_radar`; registro de variantes | Fase 1 | Fase 2 |
 | **4 — Roteiro & cenas** | Editor por cena com timestamps/tags; B-roll licenciado + prompt packs IA; catálogo de motions sem texto | Fase 1 | Fases 2–3 |
-| **5 — Áudio PT-BR** | Slot de voz (rota TTS **se** PR #310 for aprovado/ativado; senão upload manual), checklist de mix, export de capítulos | Decisão PR #310 + Fase 4 | — |
+| **5 — Áudio EN oficial + PT-BR faixa** | Slot de voz por faixa (rota TTS **se** PR #310 for aprovado/ativado; senão upload manual), validação PT-BR interna do William, checklist de mix/sincronia por idioma, export multilíngue do mesmo vídeo (áudio + título/descrição + thumbs localizadas, §2.10) | Elegibilidade Advanced features do canal + decisão PR #310 + Fase 4 | — |
 | **6 — Aprendizado** | Perfil de preferências do §2.9 + digest semanal; sugestões explicadas em pauta/título/thumb | Fases 2–4 (decisões registradas) | Fase 5 |
 | **7 — Idiomas & produto** | Faixas EN/ES com revisão IA; funil do produto digital do canal (Notion Frente 4) | Fases 5–6 | — |
 
@@ -122,7 +131,7 @@ Cada fase fecha com: suíte verde, custo/quota declarados, uma decisão registra
 
 ## 5. Riscos e pendências para o conselho
 
-1. **Domínio:** grafia `williamgalva` × `williamgama` — confirmar antes de qualquer DNS (este plano assume `williamgama.com`).
+1. **Domínio:** confirmado — `studio.williamgama.com` (a grafia com "l" não tem DNS; subdomínio nasce na Fase 1).
 2. **Free Tier é teto, não garantia:** limites mudam; monitorar quotas por módulo e aceitar degradação graciosa. Custo zero **não** se afirma sem medição contínua.
 3. **Conformidade de métricas derivadas** (Notion): rankings de terceiros exigem portão — o Estúdio nasce atrás dele (§2.2/2.3 só exibem o que a política permitir).
 4. **Dependência TTS:** rota do PR #310 está congelada aguardando decisão (ciclo + prova de Free Tier); o desenho não trava nela — slot manual cobre a Fase 5.
@@ -130,7 +139,7 @@ Cada fase fecha com: suíte verde, custo/quota declarados, uma decisão registra
 
 ## 6. Decisões necessárias do William para sair da Fase 0
 
-1. Confirmar o domínio final (`estudio.williamgama.com`?).
+1. ~~Confirmar o domínio final~~ — **confirmado: `studio.williamgama.com`**. Restam: aprovar a Fase 1, priorizar Fase 2×3 e decidir o destino do PR #310 (TTS) abaixo.
 2. Aprovar a Fase 1 (esqueleto Pages/Worker/D1 + importação dos dados atuais).
 3. Priorizar Fase 2 (pesquisa) ou Fase 3 (títulos/thumbs) se só uma puder andar primeiro.
 4. Destino do PR #310 (TTS): reabrir ciclo, aceitar desenho atual com flags, ou aposentar a rota e usar slot manual.
