@@ -94,54 +94,71 @@ O Estúdio não automatiza a criação nem publica nada sozinho. Ele **organiza 
 - **Como o William usa:** confere o pacote numa tela só e publica manualmente no YouTube quando estiver pronto. O Estúdio nunca publica sozinho.
 - **O que ele recebe:** zero retrabalho de montar a publicação do zero.
 
-### 4.10 Funil comercial: do vídeo ao produto (receita própria além do AdSense do YouTube)
+### 4.10 Arquitetura comercial do canal (receita própria, AdSense opcional)
 
-Desenho aprovado como conceito pelo William (19/12/2026): o vídeo/short não é o fim — é a porta de entrada de um funil onde o episódio vira quiz, o quiz entrega o livro de colorir, o e-mail captura o interessado e a oferta paga vem depois, com o produto certo para cada público (família/pais, professores).
+O quiz é **um exemplo** de isca interativa — não o funil inteiro. A arquitetura abaixo é o sistema completo de remuneração do canal, desenhado para **não depender da aprovação inicial do AdSense** (nem do site, nem do YouTube): cada camada funciona sozinha e soma receita às demais. Nada disto entra no ar sem aprovação do William por item.
 
-**O funil, passo a passo:**
+**Princípios**
 
-1. **Vídeo (YouTube, EN oficial + PT-BR faixa)** — fim do vídeo, descrição e comentário fixado chamam para a página do episódio no Estúdio (`studio.williamgama.com/episodio/...`), nunca para "clicar em anúncio".
-2. **Quiz dinâmico do episódio** — página com perguntas tiradas dos fatos do roteiro (ele mesmo gera as perguntas das cenas aprovadas), resultado imediato com o fato explicado por trás de cada resposta.
-3. **Recompensa = livro de colorir** — quem completa (ou acerta o mínimo definido) baixa amostra gratuita do "Colorir o episódio" (páginas-traço + fato/fonte). A recompensa é o produto, nunca clique em anúncio.
-4. **Captura de e-mail** — a entrega do PDF pede o e-mail (consentimento claro, finalidade declarada, descadastro em 1 clique). Plataforma de e-mail gratuita até o limite abaixo.
-5. **Slides/páginas com anúncios próprios e de rede** — a página do episódio e os slides do quiz exibem (a) anúncios AdSense do site próprio, quando/quiser aprovado, em posições passivas; (b) espaços dos produtos próprios. Anúncio nunca é condição da recompensa.
-6. **Upsell pago (só com sinal medido)** — pacote completo de colorir do episódio; depois, conforme o público que aparecer: worksheets/atlas para professores (loja própria ou marketplace) e, por último, assinatura para professores (pacotes + quiz de sala), quando houver demanda comprovada desse comprador.
+1. **Receita em camadas, nenhuma única dona do jogo** — produto próprio direto (maior margem), marketplace (distribuição), afiliados (fit alto), anúncios (site próprio e, no futuro, YouTube), assinatura (recorrência) e patrocínio (só com audiência comprovada).
+2. **Valor gratuito primeiro, pagamento depois do sinal** — toda oferta paga nasce de uma isca gratuita cujo consumo é medido.
+3. **Custo zero até provar receita** — ferramentas gratuitas e taxas só sobre venda; upgrade de plano só pago com receita já gerada, nunca antes.
+4. **Transparência total** — divulgação de afiliado, consentimento de e-mail, nenhum incentivo a clique em anúncio.
 
-**Evidência de preço/demanda do segmento (observada em 19/12/2026; nenhum número de conversão inventado):**
+**O funil completo (por episódio e por canal)**
 
-| Produto do segmento | Preço observado | Sinal observado |
+```
+Descoberta (video/shorts, busca, comunidade)
+  -> Pagina do episodio no Estudio (landing SEO: fatos, fontes, quiz-exemplo)
+    -> ISCA gratuita (1 de varias, por episodio): paginas de colorir de amostra,
+       atlas-1-pagina, ficha de fatos, certificado/placar do quiz, linha do tempo imprimivel
+      -> Captura de e-mail (Kit free ate 10 mil assinantes) com segmento de interesse
+        -> Sequencia de boas-vindas (3 e-mails: entrega, bastidores/fontes, oferta)
+          -> OFERTA PAGA PRINCIPAL: pacote completo do episodio/temporada
+             (colorir completo, atlas/fichas, audiobooks?)
+            -> UPSELL: bundle temporada · pacote professores (worksheets+quiz de sala)
+               · assinatura (comunidade + pacotes mensais)
+Anuncios (camada paralela, nunca porteira): AdSense no site proprio apos aprovacao
+  + house ads dos produtos proprios desde o dia 1 + afiliados com fit (livros/kits)
+```
+
+**Camadas de receita (o que é, quando entra, como valida)**
+
+1. **Produto digital próprio direto (prioridade nº 1 — maior margem).** Pacote "Colorir o episódio" (PDF) e bundles de temporada vendidos em loja própria (Gumroad: **10% + US$ 0,50 por venda direta**, 30% via marketplace interno, sem mensalidade — pricing oficial consultado em 19/12/2026). Faixa de preço de teste ancorada em evidência de mercado (imprimíveis digitais US$ 2,99–9,88; colorir impresso US$ 7,99–9,37). Versão impressa via print-on-demand só depois de demanda digital medida (custo zero de estoque; royalty e regras conferidos na hora).
+2. **Marketplace de professores (Teachers Pay Teachers).** Worksheets/pacotes com tema de dinossauros: evidência de compra real (produto conferido: US$ 2,59, 56 avaliações 4,95/5, resenhas recentes). Taxa do plano Basic: **55% da venda + US$ 0,30/transação + taxa única de US$ 29** (help oficial). Entra só com sinal de professores nos comentários/quiz segmentado; exige alinhamento curricular.
+3. **Afiliados com fit (complemento, nunca protagonista).** Amazon Associates (EUA): **≥3 vendas qualificantes em 180 dias** ou a conta encerra; divulgação obrigatória em todo link. Só livros e kits educativos ligados ao episódio — sem catálogo genérico.
+4. **Anúncios (duas fontes, nenhuma bloqueante).** (a) *House ads* desde o dia 1: espaços nas páginas/slides promovendo os produtos próprios (custo zero, margem total). (b) *AdSense no site próprio*: elegível com **18+, site próprio com acesso ao HTML, conteúdo original de qualidade que atraia audiência e conformidade com as políticas** — a página oficial **não declara mínimo de tráfego**; a aprovação é revisão do site pronto (guia oficial answer/9724, consultado em 19/12/2026). Enquanto não aprovado, o funil opera sem ele. (c) Anúncios do YouTube só após elegibilidade do canal (YPP) — nunca como premissa de receita inicial.
+5. **Assinatura/recorrência (depois do sinal).** Newsletter gratuita (Kit free até 10 mil assinantes confirmados, formulários ilimitados) vira paga só quando a lista justificar: comunidade + pacotes mensais para famílias e plano para professores (o comprador de quiz/worksheets já paga assinatura de ferramenta na casa de US$ 3–25/mês por professor em plataformas existentes — evidência de que a categoria sustenta recorrência). Plataforma e preço finais serão decididos com dados da nossa base; nenhum plano pago é assinado antes de receita.
+6. **Patrocínio futuro (somente com audiência comprovada).** Pré-requisitos internos: volume consistente, brand safety (conteúdo factual família-seguro), mídia-kit com métricas próprias auditáveis (views por idioma de áudio, retenção relativa, comentários/mil, tamanho da lista segmentada) e tabela só após dados reais. Antes disso, qualquer proposta automática de patrocínio é recusada/ignorada.
+
+**Iscas (lead magnets) — cardápio rotativo por episódio, não só quiz**
+
+Amostra de colorir do episódio · atlas/linha do tempo de 1 página · ficha de fatos com fontes · placar/certificado do quiz (exemplo de isca interativa) · capítulo bônus em áudio/texto. Regra: no máximo 1 isca por episódio em destaque (clareza de oferta), sempre gratuita, sempre com consumo mensurável.
+
+**Métricas de conversão (painel próprio, sem benchmark inventado)**
+
+| Etapa | Métrica (definição interna) | Fonte |
 |---|---|---|
-| Livros de colorir de dinossauros (Amazon, impressos) | US$ 7,99–9,37 | Prateleira ativa, lançamentos em 2026 — categoria viva e disputada |
-| Worksheets de professor (Teachers Pay Teachers) | US$ 2,59 avulso; pacotes US$ 7,39–8,99 | Produto conferido: 56 avaliações (4,95/5), resenhas recentes (out/2026) |
-| Pôsteres educativos imprimíveis (Etsy) | US$ 2,99–9,88 por conjunto | Oferta abundante/barata — atlas/pôster solo é commodity (por isso atlas vira bônus, não produto) |
-| Quiz interativo para professores | US$ 3–25/mês por professor (planos públicos de plataforma) | Quem paga é a *ferramenta de assinatura em sala*, não o PDF de quiz |
+| Descoberta → site | cliques do vídeo para a landing / visualizações | YouTube Studio + logs do site |
+| Landing → isca | downloads da isca / visitas à landing | site |
+| Isca → e-mail | opt-ins / downloads | Kit |
+| E-mail → compra | vendas / e-mails entregues; receita por mil assinantes | loja + Kit |
+| Mistura total | **receita por mil espectadores** (produtos + afiliados + anúncios, por episódio e por idioma de áudio) | soma das fontes acima |
+| Qualidade | reembolsos, reclamações de tradução/conteúdo, descadastros | loja + Kit + comentários |
 
-Relatórios comerciais de "tamanho de mercado" de colorir divergem por ordens de magnitude entre consultorias (de ~US$ 215 milhões a >US$ 13 bilhões para 2025) — **não são usados** para decidir nada neste plano.
+As metas de cada etapa são definidas **depois** da linha de base do EP-001 (primeira medição real), pelo William — nenhum percentual de mercado é importado como meta.
 
-**Requisitos e taxas das plataformas (fontes oficiais/públicas, acessadas em 19/12/2026):**
+**Sequência de ativação (custo zero em todas)**
 
-| Frente | Requisito/taxa verificada | Fonte |
-|---|---|---|
-| **AdSense no site próprio** | Ser maior de 18 anos; site próprio com acesso ao HTML; conteúdo **original, de qualidade e que atraia audiência**; conformidade com as políticas do programa. A página oficial **não declara mínimo de tráfego** — a aprovação é revisão do site (conteúdo pronto antes de aplicar). | Google AdSense Help, *Eligibility requirements* (answer/9724) |
-| **Afiliados Amazon (US)** | Aplicação aprovada na prática com **≥3 vendas qualificantes em 180 dias** (conta encerrada sem isso); divulgação obrigatória do vínculo nos links | Amazon Associates, regras oficiais de participação |
-| **Loja própria (Gumroad)** | **10% + US$ 0,50** por venda direta (30% se a compra vier do marketplace interno); sem mensalidade | Página de pricing do Gumroad |
-| **Marketplace de professores (TpT)** | Vendedor Basic: **55%** da venda + US$ 0,30/transação, taxa única de US$ 29; Exclusive: 77,5% com anuidade — só vale a pena com volume/alinhamento curricular | Help oficial do Teachers Pay Teachers |
-| **E-mail (Kit, ex-ConvertKit)** | Plano **Free: US$ 0 até 10.000 assinantes confirmados**, com formulários e páginas de captura ilimitados | Help oficial do Kit |
+1. **Dia 1 (sem AdSense, sem loja):** página do episódio + isca gratuita + captura de e-mail (Kit free) + house ads dos próprios produtos futuros ("em breve" com lista de espera).
+2. **Com sinal mínimo medido:** loja direta do pacote do episódio (Gumroad) + afiliados com fit.
+3. **Com site pronto para revisão:** aplicação ao AdSense do site próprio (camada paralela; vender continua sem ele).
+4. **Com público professor sinalizado:** frente TpT e/ou pacote de assinatura para professores.
+5. **Com audiência comprovada:** mídia-kit e patrocínio; versão impressa dos produtos vencedores.
 
-**Regras do funil (para nunca virar problema de plataforma):**
+**Como o William usa:** aprova cada camada antes de ela ir ao ar, vê o funil medido etapa a etapa e decide preço, upgrade e morte de oferta com os próprios números. **O que ele recebe:** um canal que pode monetizar desde o primeiro episódio com produto próprio — sem esperar aprovação de anúncio nenhum — e um caminho escalonado (direto → marketplace → assinatura → patrocínio) em que cada degrau só é pisado com evidência.
 
-- Recompensa do quiz é o produto (colorir), **jamais** clique em anúncio — incentivar clique viola as políticas de anúncios e derruba a conta.
-- Todo parceiro pago identificado como tal (divulgação de afiliado), e-mail só com consentimento e finalidade clara (LGPD), sem compra/lista de terceiros.
-- Medição própria do funil (clique vídeo→página, conclusão do quiz, opt-in, compra) com metas definidas **depois** da linha de base do EP-001 — nenhum benchmark de mercado é usado como meta.
-
-**Piloto comercial (sequência mínima, custo zero):**
-
-1. Lançar EP-001 com página do episódio + quiz simples (perguntas do roteiro aprovado) + amostra do colorir por e-mail (Kit free).
-2. Medir o funil por 28 dias (comparável ao período de medição recomendado para faixas de áudio) e só então decidir preço do pacote completo (faixa de teste US$ 4,99–6,99, dentro dos preços observados) e a frente de professor (worksheet avulso via marketplace ou assinatura própria).
-3. AdSense no site próprio entra quando o site estiver pronto para a revisão (conteúdo original publicado, navegação e páginas institucionais) — não é pré-condição do funil: os espaços de produto próprio funcionam antes.
-
-**Como o William usa:** aprova o desenho, o preço de teste e cada oferta antes de ela ir ao ar; vê o funil medido por etapa. **O que ele recebe:** uma segunda receita (produtos próprios + anúncios no site próprio) construída sobre a audiência do episódio — validada por sinal real antes de escalar, em vez de depender só do AdSense do YouTube.
-
+> **Próxima etapa prevista (decisão do William):** levar este desenho ao **conselho externo** para estruturar a lógica fina de remuneração (precificação, bundles, oferta âncora, assinatura) já com a linha de base do EP-001 em mãos — nenhum preço final é cravado antes disso.
 
 ## 5. Um episódio, ponta a ponta (usando o EP-001 como exemplo)
 
@@ -207,5 +224,5 @@ Nenhuma fase começa sem a anterior entregar algo que o William tenha visto e ap
 1. **Fase 1 agora?** Criar o subdomínio `studio.williamgama.com` e o esqueleto (telas + registro de decisões + importação do EP-001) pode começar?
 2. **Ordem das frentes:** pesquisa de temas (Fase 2) ou títulos/capas (Fase 3) primeiro, se só uma puder andar por vez?
 3. **Voz automática:** retomamos a rota congelada (exige comprovar o tier gratuito e ligar as flags), seguimos com geração manual definitiva, ou encerramos a rota?
-4. **Produto digital:** aprova o piloto **"Colorir o episódio" (PDF)** com atlas como bônus de 1 página e teste de preço US$ 4,99–6,99 (§4.10, com evidência datada), ou prefere outra frente (worksheets de professor / quiz-ferramenta)?
+4. **Arquitetura comercial (§4.10):** aprova o desenho em camadas (produto direto → marketplace/afiliados → AdSense opcional → assinatura → patrocínio futuro) e o piloto "Colorir o episódio", ou quer ajustar a ordem/preços antes de levar ao conselho externo?
 5. **Registro do canal:** quando registrar o `@canvaswild` no YouTube (nome verificado livre em 19/12/2026 — disponibilidade não é garantida para sempre)?
